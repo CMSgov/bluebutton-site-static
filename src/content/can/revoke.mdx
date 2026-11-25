@@ -1,5 +1,5 @@
 ---
-title: "Revoke endpoint for the CMS Aligned Networks"
+title: "Revoke endpoint"
 seo: 
   description: "How to revoke a token on the CMS Aligned Networks"
 sortOrder: 6
@@ -7,7 +7,7 @@ sortOrder: 6
 
 When a patient disconnects from your application, you must revoke their access token. Revoking a token invalidates the underlying authorization grant and all related access tokens for that patient. The patient must reauthorize your application to restore access.
 
-***Before you revoke:** Revoking a token ends all data access for that patient. Your application must handle the resulting 401 Unauthorized response on any subsequent data request for that patient.*
+**Before you revoke:** Revoking a token ends all data access for that patient. Your application must handle the resulting 401 Unauthorized response on any subsequent data request for that patient.
 
 ## Endpoint
 
@@ -18,7 +18,7 @@ When a patient disconnects from your application, you must revoke their access t
 
 ### Request
 
-Send a `POST` request to the `/revoke_token/` endpoint. Authenticate with HTTP Basic Authentication using your application's `client_id` and `client_secret`.
+Send a POST request to the /revoke_token/ endpoint. Authenticate with HTTP Basic Authentication using your application's client_id and client_secret.
 
 #### Required parameters
 
@@ -31,8 +31,8 @@ Send a `POST` request to the `/revoke_token/` endpoint. Authenticate with HTTP B
 
 ```bash title="Terminal"
 curl -X POST "https://sandbox.bluebutton.cms.gov/v3/o/revoke_token/" \
-  -u "<client_id>:<client_secret>" \
-  -d "token=<access_token>"
+-u "<client_id>:<client_secret>" \
+-d "token=<access_token>"
 ```
 
 ### Response
@@ -42,9 +42,7 @@ curl -X POST "https://sandbox.bluebutton.cms.gov/v3/o/revoke_token/" \
 A successful revocation returns `200 OK` with an empty body. This prevents token-fishing attacks.
 
 ```
-
 HTTP/1.1 200 OK
-
 ```
 
 #### Error responses
@@ -58,20 +56,20 @@ HTTP/1.1 200 OK
 
 Revoking a token expires the patient's entire authorization grant, not just the single token you submitted. After revocation:
 
-* All access tokens issued under that grant become invalid.  
-* All refresh tokens issued under that grant become invalid.  
+* All access tokens issued under that grant become invalid.
+* All refresh tokens issued under that grant become invalid.
 * The patient must go through the full authorization flow again to reconnect your application.
 
-This is different from an access token expiring naturally. A natural expiration lets your application use a refresh token to get a new access token without patient interaction. Revocation removes that ability entirely.
+This is different from an access token expiring naturally. A natural expiration allows your application to use a refresh token to obtain a new access token without patient interaction. Revocation removes that ability entirely.
 
 ## Handling revocation in your application
 
 When a patient disconnects from your application, do the following:
 
-1. Call `POST /revoke_token/` with the patient's current access token or refresh token.  
-2. Delete the stored access token and refresh token from your application's database.  
-3. Update your application's UI to reflect that the patient has disconnected.
+* Call `POST /revoke_token/` with the patient's current access token or refresh token.
+* Delete the stored access token and refresh token from your application's database.
+* Update your application's UI to reflect that the patient has disconnected.
 
-## Testing revocation in the Sandbox
+## Testing revocation in the sandbox
 
-Use the Sandbox to test your revocation flow before deploying to production. The [Sandbox test accounts](/can/how-to-integrate-with-can/#sandbox-test-accounts) are available for CAN flow testing.
+Use the sandbox to test your revocation flow before deploying to production. The sandbox test accounts are available for BB IAS flow testing.
