@@ -9,12 +9,12 @@ import { getCollection } from 'astro:content'
 const canNavLinks = (await getCollection('canDocs'))
   .sort((a, b) => a.data.sortOrder - b.data.sortOrder)
   .map((doc) => ({
-    to: '/can/[...slug]',
+    to: '/bb-ias/[...slug]',
     params: {
       slug: doc.id,
     },
     label: doc.data.title,
-  })) satisfies RoutesArray<'/can/[...slug]'>
+  })) satisfies RoutesArray<'/bb-ias/[...slug]'>
 
 const isActive = (path: string) => path === Astro.url.pathname
 ---
