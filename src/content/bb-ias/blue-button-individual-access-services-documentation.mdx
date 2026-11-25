@@ -32,7 +32,7 @@ The `cms_smart` extension is the technical mechanism that allows for a JWT to pr
 
 `cms_smart` is modeled on the Trusted Exchange Framework and Common Agreement (TEFCA) extension, `tefca_smart,` from the [2024 Facilitated FHIR Implementation Guide](https://rce.sequoiaproject.org/wp-content/uploads/2024/07/SOP-Facilitated-FHIR-Implementation_508-1.pdf). It carries the CSP-issued ID token and the identity context that Blue Button needs to match the enrollee to a Medicare record.
 
-<Alert heading="Note" headingAs="p" variant="info" noIcon>Blue Button does not accept a bare `client_credentials` request without `cms_smart` in the `client_assertion` JWT. Blue Button rejects those requests.</Alert>
+<Alert size="slim" variant="info" role="status"><strong>Note:</strong> Blue Button does not accept a bare `client_credentials` request without `cms_smart` in the `client_assertion` JWT. Blue Button rejects those requests.</Alert>
 
 ## Identity verification and patient matching
 
@@ -57,7 +57,7 @@ BB IAS currently supports two CSPs:
 
 Both meet federal IAL2 standards. Blue Button's sandbox environment accepts only ID tokens issued by CLEAR or ID.me's lower (non-production) environments. The production environment accepts only ID tokens issued by their production environments.
 
-<Alert heading="Note" headingAs="p" variant="info" noIcon>The list of approved CSPs may change. Check this page for the current list before you begin integration.</Alert>
+<Alert size="slim" variant="info" role="status"><strong>Note:</strong> The list of approved CSPs may change. Check this page for the current list before you begin integration.</Alert>
 
 ## Applications already integrated with Blue Button
 
