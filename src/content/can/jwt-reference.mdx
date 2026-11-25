@@ -7,7 +7,7 @@ sortOrder: 4
 
 This page is a complete specification of all JWT fields required for Blue Button Individual Access Services (BB IAS) authentication. Use it alongside [How to implement with Blue Button Individual Access Services](/can/how-to-integrate-with-can/) as a reference while you build and debug your integration.
 
-## JWT Header Elements
+## JWT header elements
 
 | Element | Optionality | Requirement |
 | :---- | :---- | :---- |
@@ -15,7 +15,7 @@ This page is a complete specification of all JWT fields required for Blue Button
 | `kid` | Required | Must be a `kid` present in the CSP's JWKS endpoint |
 | `typ` | Required | Fixed value: "`JWT`" |
 
-## JWT Claims
+## JWT claims
 
 | Element | Optionality | Requirement |
 | :---- | :---- | :---- |
@@ -26,7 +26,7 @@ This page is a complete specification of all JWT fields required for Blue Button
 | `exp` | Required | Must not be more than 300 seconds from now (SMART requirement) |
 | `extensions` | Required | The `cms_smart` extension is required. Defined below. |
 
-## cms_smart Extension Fields
+## cms_smart extension fields
 
 The `cms_smart` extension is modeled on the `tefca_smart` extension from the [2024 Facilitated FHIR Implementation Guide.](https://rce.sequoiaproject.org/wp-content/uploads/2024/07/SOP-Facilitated-FHIR-Implementation_508-1.pdf)
 
@@ -38,7 +38,7 @@ The `cms_smart` extension is modeled on the `tefca_smart` extension from the [20
 | `consent_reference` | Optional | Not used for initial implementation |
 | `id_token` | Required | CSP-issued ID token containing identity assertions. Must meet IAL2. |
 
-## ID Token JWT Header Elements
+## ID token JWT header elements
 
 | Element | Optionality | Requirement |
 | :---- | :---- | :---- |
@@ -46,7 +46,7 @@ The `cms_smart` extension is modeled on the `tefca_smart` extension from the [20
 | `kid` | Required | Must be a `kid` present in the CSP's JWKS endpoint |
 | `typ` | Required | Fixed value: "`JWT`" |
 
-## ID Token JWT Claims
+## ID token JWT claims
 
 <Alert heading="Note" headingAs="p" variant="info" noIcon>Contact your Credential Service Provider (CSP) to confirm that `identity_assurance_level` and `ssn_itin_short` are present on your application before you go to production.</Alert>
 
@@ -78,7 +78,7 @@ The Blue Button API accepts ID tokens from these CSPs only:
 | ID.me | `https://api.id.me/oidc` | `https://api.idmelabs.com/oidc` |
 | CLEAR | `https://verified.clearme.com/integrations` | `https://verified.clearme.com/integrations` |
 
-## Example Decoded JWT
+## Example decoded JWT
 
 The example below shows a decoded JWT that includes the cms_smart extension. Values shown are illustrative.
 
@@ -111,7 +111,7 @@ The example below shows a decoded JWT that includes the cms_smart extension. Val
 }
 ```
 
-## Patient Matching Field Combinations
+## Patient matching field combinations
 
 The Blue Button API uses the following field combinations to match an enrollee to a Medicare record. Your ID token must include the fields for at least one combination.
 
