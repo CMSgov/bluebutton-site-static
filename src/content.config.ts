@@ -54,7 +54,7 @@ const dataDocsCollection = defineCollection({
 const canDocsCollection = defineCollection({
   loader: glob({
     pattern: '**\/[^_]*.(md|mdx)',
-    base: './src/content/can',
+    base: './src/content/bb-ias',
   }),
   schema: z.object({
     title: z.string(),

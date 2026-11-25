@@ -9,7 +9,7 @@ CMS Aligned Networks (CAN) is part of CMS’ [Health Technology Ecosystem](https
 
 Blue Button has built the Individual Access Services (BB IAS) to align with CMS's broader interoperability goals with the CMS Aligned Networks. This means approved third-party health applications can access a Medicare enrollee's health data without requiring the enrollee to log in through Medicare.gov.
 
-This page explains what BB IAS is, why it exists, and how it works. It does not walk you through the steps to implement it; for that, see [How to implement with Blue Button Individual Access Services](/can/how-to-integrate-with-can/). It does not list every parameter; for that, see the [BB IAS JWT Reference](/can/jwt-reference/).
+This page explains what BB IAS is, why it exists, and how it works. It does not walk you through the steps to implement it; for that, see [How to implement with Blue Button Individual Access Services](/can/how-to-implement-bb-ias/). It does not list every parameter; for that, see the [BB IAS JWT Reference](/can/jwt-reference/).
 
 Standard Blue Button access uses the `authorization_code` grant. In that flow, an enrollee must log in through [Medicare.gov](https://medicare.gov) to authorize your application. The BB IAS flow allows enrollees who have already verified their identity through a trusted third-party app to connect to Blue Button data without logging into [Medicare.gov](https://medicare.gov). To use the BB IAS flow, an application must first be approved by CMS and be listed in the [Medicare App Library.](https://www.cms.gov/initiatives/health-technology-ecosystem/overview/submit-your-app/requirements-medicare-app-library)
 
@@ -69,4 +69,4 @@ The changes required are incremental:
 * construct the authentication JWT with the `cms_smart` extension,
 * complete the BB IAS-specific approval steps.
 
-See [How to implement with Blue Button Individual Access Services](/can/how-to-integrate-with-can/) for the full list of changes.
+See [How to implement with Blue Button Individual Access Services](/can/how-to-implement-bb-ias/) for the full list of changes.
