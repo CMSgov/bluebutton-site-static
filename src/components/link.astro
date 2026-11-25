@@ -33,7 +33,13 @@ if ('to' in props && props.to) {
   const hrefString = props.href.toString()
   computedHref = hrefString
   // Check if it's an external URL
-  isExternal = !hrefString.startsWith(SITE_METADATA.url)
+  // Root-relative paths (e.g. "/bb-ias/revoke/") and bare "#" / "?" references stay on this site
+  const isSameSite =
+    hrefString.startsWith(SITE_METADATA.url) ||
+    (hrefString.startsWith('/') && !hrefString.startsWith('//')) ||
+    hrefString.startsWith('#') ||
+    hrefString.startsWith('?')
+  isExternal = !isSameSite
 } else {
   throw new Error('Link component requires either "href" or "to" prop')
 }
