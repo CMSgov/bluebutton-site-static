@@ -9,11 +9,11 @@ sortOrder: 2
 
 To use the Blue Button Individual Access Services (BB IAS) flow, your application must be listed in the [Medicare App Library](https://www.cms.gov/initiatives/health-technology-ecosystem/overview/submit-your-app) and must have a JSON Web Key Set (JWK Set) URL on file with the Blue Button API team. Both are required before you register.
 
-### Step 1: Get Medicare App Library approval
+### Get Medicare App Library approval
 
 If your application is not yet listed in the [Medicare App Library](https://www.cms.gov/initiatives/health-technology-ecosystem/overview/submit-your-app), submit it to CMS for Medicare App Library approval first. The Blue Button team cannot register your application until that listing is confirmed.
 
-### Step 2: Register with the Blue Button team
+### Register with the Blue Button team
 
 Registration gives your application the BB IAS (`client_credentials`) authentication flow, the `patient/AuditEvent.rs` scope, and access to the `AuditEvent` endpoint. Once the Blue Button team completes registration, your application does not need any configuration changes at this stage.
 
@@ -42,7 +42,7 @@ The Blue Button API team recommends starting with **Damon Mychart**.
 
 <Alert heading="Note" headingAs="p" variant="info" noIcon>These accounts are for sandbox use only. Do not use them in the production environment.</Alert>
 
-### Step 3: Obtain a CSP-issued ID token
+### Obtain a CSP-issued ID token
 
 BB IAS requires a Credential Service Provider (CSP) ID token that meets Identity Assurance Level 2 (IAL2). The Blue Button API accepts ID tokens from two CSPs only:
 
@@ -59,7 +59,7 @@ To obtain an ID token:
 * When an enrollee authenticates through your app, your CSP issues an ID token.
 * Confirm the token includes all required claims. See [ID Token JWT Claims](/can/jwt-reference/#id-token-jwt-claims) for the full list.
 
-### Step 4: Construct the authentication JWT
+### Construct the authentication JWT
 
 Your application sends a signed JWT to the Blue Button token endpoint to request an access token. This JWT must include the cms_smart extension in its claims.
 
@@ -96,13 +96,13 @@ Your cms_smart extension must include:
 | :---- | :---- |
 | `version` | "`1`" (fixed string) |
 | `purpose_of_use` | "`PATRQT`" (fixed value) |
-| `id_token` | The CSP-issued IAL2 ID token you obtained in Step 3 |
+| `id_token` | The CSP-issued IAL2 ID token you obtained in [Obtain a CSP-issued ID token](#obtain-a-csp-issued-id-token) |
 
 #### Sign the JWT
 
 Sign the JWT with the private key corresponding to the kid in your JWK Set. Use the algorithm you specified in the header (`RS384` or `ES384`).
 
-### Step 5: Request an access token
+### Request an access token
 
 Send a token request to the Blue Button API token endpoint.
 
@@ -110,7 +110,7 @@ Send a token request to the Blue Button API token endpoint.
 
 **Grant type:** `client_credentials`
 
-**Authentication:** Asymmetric authentication using the signed JWT from [Construct the authentication JWT](#step-4-construct-the-authentication-jwt).
+**Authentication:** Asymmetric authentication using the signed JWT from [Construct the authentication JWT](#construct-the-authentication-jwt).
 
 The Blue Button API validates the JWT, verifies the enrollee's identity against Medicare records, and, if a match is found, issues an access token scoped to that enrollee.
 
@@ -118,8 +118,8 @@ The Blue Button API validates the JWT, verifies the enrollee's identity against 
 
 | Property | Value |
 | :---- | :---- |
-| Validity | 1 hour |
-| Refresh window | Rolling 90 days |
+| Validity | 30 minutes |
+| Refresh window | Up to 24 hours |
 
 #### AuditEvent scope behavior on tokens
 
@@ -135,9 +135,9 @@ Explicitly requesting `patient/AuditEvent.rs` is valid and does not cause an err
 
 <Alert heading="Note" headingAs="p" variant="info" noIcon>For the full scope specification, see [AuditEvent Endpoint Reference Supported scopes](/can/audit-event/#scope-behavior-on-tokens).</Alert>
 
-### Step 6: Call the FHIR endpoints
+### Call the FHIR endpoints
 
-Use the access token from Step 5 as a bearer token in the Authorization header of your FHIR requests.
+Use the access token from [Request an access token](#request-an-access-token) as a bearer token in the Authorization header of your FHIR requests.
 
 The following endpoints are available to BB IAS-approved applications:
 
@@ -148,7 +148,7 @@ The following endpoints are available to BB IAS-approved applications:
 | `GET /v3/fhir/Coverage/` | Retrieve coverage details |
 | `GET /v3/fhir/Patient/$generate-insurance-card` | Generate an insurance card |
 
-### Step 7: Verify patient matching
+### Verify patient matching
 
 The Blue Button API matches the enrollee in the ID token to a Medicare record using the fields below. Your CSP-issued ID token must include at least one of these approved field combinations.
 
@@ -164,8 +164,8 @@ If the API cannot match the enrollee using one of these combinations, it does no
 
 | Symptom | Likely cause | Action |
 | :---- | :---- | :---- |
-| 403 Forbidden on `AuditEvent` endpoint | Application has not completed both approval steps | Complete Step 1 and Step 2 |
-| `patient/AuditEvent.rs` scope missing from token | Same as above | Complete Step 1 and Step 2 |
+| 403 Forbidden on `AuditEvent` endpoint | Application has not completed both approval steps | Complete [Get Medicare App Library approval](#get-medicare-app-library-approval) and [Register with the Blue Button team](#register-with-the-blue-button-team) |
+| `patient/AuditEvent.rs` scope missing from token | Same as above | Complete [Get Medicare App Library approval](#get-medicare-app-library-approval) and [Register with the Blue Button team](#register-with-the-blue-button-team) |
 | Token request fails | `cms_smart` extension missing or malformed | Check your [`cms_smart` extension](#add-the-cms_smart-extension) |
-| Patient match fails | ID token missing required fields | Revisit [Verify patient matching](#step-7-verify-patient-matching) and contact your CSP |
-| ID token rejected | Token issued by unsupported CSP or wrong environment | Check your [CSP-issued ID token](#step-3-obtain-a-csp-issued-id-token): only CLEAR and ID.me are accepted |
+| Patient match fails | ID token missing required fields | Revisit [Verify patient matching](#verify-patient-matching) and contact your CSP |
+| ID token rejected | Token issued by unsupported CSP or wrong environment | Check your [CSP-issued ID token](#obtain-a-csp-issued-id-token): only CLEAR and ID.me are accepted |
