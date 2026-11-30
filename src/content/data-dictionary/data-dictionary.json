@@ -1,5 +1,5 @@
 {
-  "version": "2.284.0",
+  "version": "2.288.0",
   "fields": [
     {
       "Field Name": "Add On Payment Amount",
@@ -2260,8 +2260,12 @@
         "DDPS"
       ],
       "referenceTable": "",
-      "cclfMapping": null,
-      "ccwMapping": null,
+      "cclfMapping": [
+        "CCLF7.CLM_LINE_FROM_DT"
+      ],
+      "ccwMapping": [
+        "SRVC_DT"
+      ],
       "profiles": [
         "Basis",
         "Regular",
@@ -2805,32 +2809,6 @@
         "REV_CNTR_BLOOD_DDCTBL_AMT"
       ],
       "profiles": [
-        "CMS"
-      ]
-    },
-    {
-      "Field Name": "Claim Line Covered Paid Amount",
-      "Description": "An amount identifying the Medicare payment for a line item service.",
-      "FHIR Resource": "ExplanationOfBenefit",
-      "Coverage / Claim Type": [
-        "Pharmacy"
-      ],
-      "fhirPath": "ExplanationOfBenefit.item.adjudication.where(category.coding.where(system='http://terminology.hl7.org/CodeSystem/adjudication' and code='benefit').exists()).amount.value",
-      "example": 654769.78,
-      "notes": null,
-      "sourceView": "V2_MDCR_CLM_LINE",
-      "sourceColumn": "CLM_LINE_CVRD_PD_AMT",
-      "bfdDerived": null,
-      "sources": [
-        "DDPS"
-      ],
-      "referenceTable": "",
-      "cclfMapping": null,
-      "ccwMapping": [
-        "CVRD_D_PLAN_PD_AMT"
-      ],
-      "profiles": [
-        "Regular",
         "CMS"
       ]
     },
@@ -4154,31 +4132,6 @@
         "NSTD_FRMT_CD"
       ],
       "profiles": [
-        "Regular",
-        "CMS"
-      ]
-    },
-    {
-      "Field Name": "Claim Thru Date",
-      "Description": "A date identifying the last day services are provided to a beneficiary. Note: For drug claims, this date is when the prescription was filled.",
-      "FHIR Resource": "ExplanationOfBenefit",
-      "Coverage / Claim Type": [
-        "Pharmacy"
-      ],
-      "fhirPath": "ExplanationOfBenefit.billablePeriod.end",
-      "example": "2018-11-20",
-      "notes": null,
-      "sourceView": "V2_MDCR_CLM",
-      "sourceColumn": "CLM_THRU_DT",
-      "bfdDerived": null,
-      "sources": [
-        "DDPS"
-      ],
-      "referenceTable": "",
-      "cclfMapping": null,
-      "ccwMapping": null,
-      "profiles": [
-        "Basis",
         "Regular",
         "CMS"
       ]
@@ -6084,35 +6037,6 @@
       "Description": "A date indicating the first day of service for a line item.",
       "FHIR Resource": "ExplanationOfBenefit",
       "Coverage / Claim Type": [
-        "Pharmacy"
-      ],
-      "fhirPath": "ExplanationOfBenefit.item.serviced",
-      "example": "2018-11-19",
-      "notes": null,
-      "sourceView": "V2_MDCR_CLM_LINE",
-      "sourceColumn": "CLM_LINE_FROM_DT",
-      "bfdDerived": null,
-      "sources": [
-        "DDPS"
-      ],
-      "referenceTable": "",
-      "cclfMapping": [
-        "CCLF7.CLM_LINE_FROM_DT"
-      ],
-      "ccwMapping": [
-        "SRVC_DT"
-      ],
-      "profiles": [
-        "Basis",
-        "Regular",
-        "CMS"
-      ]
-    },
-    {
-      "Field Name": "Line Item From Date",
-      "Description": "A date indicating the first day of service for a line item.",
-      "FHIR Resource": "ExplanationOfBenefit",
-      "Coverage / Claim Type": [
         "Carrier",
         "DME",
         "HHA",
@@ -7311,31 +7235,6 @@
       ]
     },
     {
-      "Field Name": "Noncovered Paid Amount",
-      "Description": "The net amount paid by a plan for a noncovered product or service, such as a noncovered drug for Part D.",
-      "FHIR Resource": "ExplanationOfBenefit",
-      "Coverage / Claim Type": [
-        "Pharmacy"
-      ],
-      "fhirPath": "ExplanationOfBenefit.item.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication') and category.coding.where(code='CLM_LINE_NCVRD_PD_AMT')).amount.value",
-      "example": 199567.29,
-      "notes": null,
-      "sourceView": "V2_MDCR_CLM_LINE",
-      "sourceColumn": "CLM_LINE_NCVRD_PD_AMT",
-      "bfdDerived": null,
-      "sources": [
-        "DDPS"
-      ],
-      "referenceTable": "",
-      "cclfMapping": null,
-      "ccwMapping": [
-        "NCVRD_PLAN_PD_AMT"
-      ],
-      "profiles": [
-        "CMS"
-      ]
-    },
-    {
       "Field Name": "Noncovered Stay From Date",
       "Description": "Effective with NCH version H, the beginning date of the beneficiary's noncovered stay (used for internal CWFMQA editing purposes). Note: During the version H conversion this field was populated with data throughout history (back to service year 1991). [NCH]",
       "FHIR Resource": "ExplanationOfBenefit",
@@ -7582,31 +7481,6 @@
       "ccwMapping": null,
       "profiles": [
         "Regular",
-        "CMS"
-      ]
-    },
-    {
-      "Field Name": "Other Third Party Paid Amount",
-      "Description": "The total amount paid by all sources other than Medicaid, Medicare, and the recipient's personal funds.",
-      "FHIR Resource": "ExplanationOfBenefit",
-      "Coverage / Claim Type": [
-        "Pharmacy"
-      ],
-      "fhirPath": "ExplanationOfBenefit.item.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication') and category.coding.where(code='CLM_LINE_OTHR_TP_PD_AMT')).amount.value",
-      "example": 586.35,
-      "notes": null,
-      "sourceView": "V2_MDCR_CLM_LINE",
-      "sourceColumn": "CLM_LINE_OTHR_TP_PD_AMT",
-      "bfdDerived": null,
-      "sources": [
-        "DDPS"
-      ],
-      "referenceTable": "",
-      "cclfMapping": null,
-      "ccwMapping": [
-        "OTHR_TROOP_AMT"
-      ],
-      "profiles": [
         "CMS"
       ]
     },
@@ -8308,33 +8182,6 @@
       "referenceTable": "",
       "cclfMapping": null,
       "ccwMapping": null,
-      "profiles": [
-        "Basis",
-        "Regular",
-        "CMS"
-      ]
-    },
-    {
-      "Field Name": "Prescribing Provider NPI Number",
-      "Description": "A number identifying the National Provider Identifier (NPI) of a prescribing provider as sourced from the NPI crosswalk reference information provided by the National Plan and Provider Enumeration System (NPPES).",
-      "FHIR Resource": "ExplanationOfBenefit",
-      "Coverage / Claim Type": [
-        "Pharmacy"
-      ],
-      "fhirPath": "ExplanationOfBenefit.careTeam.where(role.coding.where(code='prescribing').exists()).provider.identifier.where(system='http://hl7.org/fhir/sid/us-npi').value",
-      "example": "",
-      "notes": "Not all will populate an NPI. Some will be other types, see CLM_PRSBNG_PRVDR_GNRC_ID_NUM.",
-      "sourceView": "V2_MDCR_CLM",
-      "sourceColumn": "PRVDR_PRSCRBNG_PRVDR_NPI_NUM",
-      "bfdDerived": null,
-      "sources": [
-        "DDPS"
-      ],
-      "referenceTable": "",
-      "cclfMapping": null,
-      "ccwMapping": [
-        "PRSCRBR_ID"
-      ],
       "profiles": [
         "Basis",
         "Regular",
@@ -9942,33 +9789,6 @@
       "cclfMapping": [
         "CCLF7.CLM_SRVC_PRVDR_GNRC_ID_NUM"
       ],
-      "ccwMapping": [
-        "SRVC_PRVDR_ID"
-      ],
-      "profiles": [
-        "Basis",
-        "Regular",
-        "CMS"
-      ]
-    },
-    {
-      "Field Name": "Service Provider NPI Number",
-      "Description": "A number identifying the National Provider Identifier (NPI) of a service provider as sourced from the NPI crosswalk reference information provided by the National Plan and Provider Enumeration System (NPPES).",
-      "FHIR Resource": "ExplanationOfBenefit",
-      "Coverage / Claim Type": [
-        "Pharmacy"
-      ],
-      "fhirPath": "ExplanationOfBenefit.contained.where(id = %root.provider.reference.substring(1)).identifier.where(system='http://hl7.org/fhir/sid/us-npi').value",
-      "example": "",
-      "notes": "CCLF7.CLM_SRVC_PRVDR_GNRC_ID_NUM can provide NCPDP numbers in .008% of instances (among other rare ID types). These are surfaced as generic ID numbers, and may require a different FHIRPath expression (using system = \"http://bluebutton.cms.gov/fhir/identifiers/GenericIdNum\").",
-      "sourceView": "V2_MDCR_CLM",
-      "sourceColumn": "PRVDR_SRVC_PRVDR_NPI_NUM",
-      "bfdDerived": null,
-      "sources": [
-        "DDPS"
-      ],
-      "referenceTable": "",
-      "cclfMapping": null,
       "ccwMapping": [
         "SRVC_PRVDR_ID"
       ],
