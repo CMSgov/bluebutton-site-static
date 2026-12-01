@@ -545,10 +545,26 @@
         ]
       },
       {
-        "id": "ExplanationOfBenefit-Base.CLM_OPRTNL_IME_AMT",
-        "path": "ExplanationOfBenefit-Base.CLM_OPRTNL_IME_AMT",
-        "short": "Operating Indirect Medical Education Amount",
-        "definition": "This is one component of the total amount that is payable on PPS claims, and reflects the IME (indirect medical education) payments for operating expenses (such as labor) for the claim. Note: This field is a sum of the CLM_VAL.CLM_VAL_AMT amounts where CLM_VAL_CD is the IME share code.",
+        "id": "ExplanationOfBenefit-Base.claimValues",
+        "path": "ExplanationOfBenefit-Base.claimValues",
+        "short": "Claim Values List",
+        "definition": "A list of claim values filtered by CLM_VAL_CD",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "BFDClaimValues",
+            "targetProfile": [
+              "https://bfd.cms.gov/fhir/StructureDefinition/BFDClaimValues"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ExplanationOfBenefit-Base.CLM_OPRTNL_OUTLR_AMT",
+        "path": "ExplanationOfBenefit-Base.CLM_OPRTNL_OUTLR_AMT",
+        "short": "Operating Outlier Amount",
+        "definition": "Reports the amount of operating outlier payment amount made.",
         "min": 0,
         "max": "1",
         "type": [
@@ -562,6 +578,110 @@
         "path": "ExplanationOfBenefit-Base.CLM_OPRTNL_DSPRTNT_AMT",
         "short": "Operating Disproportionate Share Amount",
         "definition": "This is one component of the total amount that is payable on prospective payment system (PPS) claims and reflects the DSH (disproportionate share hospital) payments for operating expenses (such as labor) for the claim. Note: This field is a sum of the CLM_VAL.CLM_VAL_AMT amounts where CLM_VAL_CD is the disproportionate share code.",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "ExplanationOfBenefit-Base.CLM_OPRTNL_IME_AMT",
+        "path": "ExplanationOfBenefit-Base.CLM_OPRTNL_IME_AMT",
+        "short": "Operating Indirect Medical Education Amount",
+        "definition": "This is one component of the total amount that is payable on PPS claims, and reflects the IME (indirect medical education) payments for operating expenses (such as labor) for the claim. Note: This field is a sum of the CLM_VAL.CLM_VAL_AMT amounts where CLM_VAL_CD is the IME share code.",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "ExplanationOfBenefit-Base.CLM_SQSTRTN_RDCTN_AMT",
+        "path": "ExplanationOfBenefit-Base.CLM_SQSTRTN_RDCTN_AMT",
+        "short": "Sequestration Adjustment Amount",
+        "definition": "The amount adjusted by sequestration.",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "ExplanationOfBenefit-Base.CLM_INSTNL_LOW_VOL_PMT_AMT",
+        "path": "ExplanationOfBenefit-Base.CLM_INSTNL_LOW_VOL_PMT_AMT",
+        "short": "Low Volume Payment Amount",
+        "definition": "A payment adjustment given to hospitals to account for the higher costs per discharge for low-income hospitals under the Inpatient Prospective Payment System (IPPS).",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "ExplanationOfBenefit-Base.CLM_MDCR_NEW_TECH_AMT",
+        "path": "ExplanationOfBenefit-Base.CLM_MDCR_NEW_TECH_AMT",
+        "short": "New Technology Add-On Payment Amount",
+        "definition": "Indicates the amount of Medicare additional payment for new technology.",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "ExplanationOfBenefit-Base.CLM_DLYS_MIN_AMT",
+        "path": "ExplanationOfBenefit-Base.CLM_DLYS_MIN_AMT",
+        "short": "Dialysis Billing Period Minutes",
+        "definition": "Total number of minutes of dialysis provided during the billing period.",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "ExplanationOfBenefit-Base.CLM_PBP_INCLSN_AMT",
+        "path": "ExplanationOfBenefit-Base.CLM_PBP_INCLSN_AMT",
+        "short": "Medicare Payment Before Model Reduction Amount",
+        "definition": "The amount that would have paid prior in the absence of PBP/AIPBP Reduction.",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "ExplanationOfBenefit-Base.CLM_PBP_RDCTN_AMT",
+        "path": "ExplanationOfBenefit-Base.CLM_PBP_RDCTN_AMT",
+        "short": "Actual Model Reduction Amount",
+        "definition": "The PBP/AIPBP Reduction amount withheld from payment to the provider.",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "ExplanationOfBenefit-Base.CLM_MIPS_PMT_AMT",
+        "path": "ExplanationOfBenefit-Base.CLM_MIPS_PMT_AMT",
+        "short": "Incentive Payment Adjustment Amount",
+        "definition": "The merit based incentive payment system adjustment amount.",
         "min": 0,
         "max": "1",
         "type": [
