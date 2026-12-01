@@ -163,36 +163,10 @@
         ]
       },
       {
-        "id": "ExplanationOfBenefit-Pharmacy.PRVDR_SRVC_PRVDR_NPI_NUM",
-        "path": "ExplanationOfBenefit-Pharmacy.PRVDR_SRVC_PRVDR_NPI_NUM",
-        "short": "Service Provider NPI Number",
-        "definition": "A number identifying the National Provider Identifier (NPI) of a service provider as sourced from the NPI crosswalk reference information provided by the National Plan and Provider Enumeration System (NPPES).",
-        "min": 0,
-        "max": "1",
-        "type": [
-          {
-            "code": "string"
-          }
-        ]
-      },
-      {
         "id": "ExplanationOfBenefit-Pharmacy.CLM_PD_DT",
         "path": "ExplanationOfBenefit-Pharmacy.CLM_PD_DT",
         "short": "Payment Date",
         "definition": "A date indicating when a claim was paid.",
-        "min": 0,
-        "max": "1",
-        "type": [
-          {
-            "code": "string"
-          }
-        ]
-      },
-      {
-        "id": "ExplanationOfBenefit-Pharmacy.PRVDR_PRSCRBNG_PRVDR_NPI_NUM",
-        "path": "ExplanationOfBenefit-Pharmacy.PRVDR_PRSCRBNG_PRVDR_NPI_NUM",
-        "short": "Prescribing Provider NPI Number",
-        "definition": "A number identifying the National Provider Identifier (NPI) of a prescribing provider as sourced from the NPI crosswalk reference information provided by the National Plan and Provider Enumeration System (NPPES).",
         "min": 0,
         "max": "1",
         "type": [
