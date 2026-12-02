@@ -1,19 +1,18 @@
 {
   "resourceType": "StructureDefinition",
-  "id": "BENE-LIS-EFCTV-CD",
-  "url": "https://bluebutton.cms.gov/fhir/StructureDefinition/BENE-LIS-EFCTV-CD",
-  "version": "1.0.0",
-  "name": "BENE_LIS_EFCTV_CD",
-  "title": "Beneficiary LIS Effective Code",
-  "status": "active",
-  "description": "Indicates whether the beneficiary has effective Low Income Subsidy (LIS) coverage",
+  "id": "CLM-PRVDR-TYPE-CD",
+  "url": "https://bluebutton.cms.gov/fhir/StructureDefinition/CLM-PRVDR-TYPE-CD",
+  "name": "CLM_PRVDR_TYPE_CD",
+  "title": "Provider Type Code",
+  "status": "draft",
+  "description": "Code identifying the type of provider furnishing the service for this line item on the claim. Also used for conveying supplier types.",
   "fhirVersion": "4.0.1",
   "kind": "complex-type",
   "abstract": false,
   "context": [
     {
       "type": "element",
-      "expression": "Coverage"
+      "expression": "ExplanationOfBenefit.item"
     }
   ],
   "type": "Extension",
@@ -24,8 +23,8 @@
       {
         "id": "Extension",
         "path": "Extension",
-        "short": "Beneficiary LIS Effective Code",
-        "definition": "Indicates whether the beneficiary has effective Low Income Subsidy (LIS) coverage"
+        "short": "Provider Type Code",
+        "definition": "Code identifying the type of provider furnishing the service for this line item on the claim. Also used for conveying supplier types."
       },
       {
         "id": "Extension.extension",
@@ -35,7 +34,7 @@
       {
         "id": "Extension.url",
         "path": "Extension.url",
-        "fixedUri": "https://bluebutton.cms.gov/fhir/StructureDefinition/BENE-LIS-EFCTV-CD"
+        "fixedUri": "https://bluebutton.cms.gov/fhir/StructureDefinition/CLM-PRVDR-TYPE-CD"
       },
       {
         "id": "Extension.value[x]",
@@ -50,7 +49,7 @@
       {
         "id": "Extension.value[x].system",
         "path": "Extension.value[x].system",
-        "patternUri": "https://bluebutton.cms.gov/fhir/CodeSystem/BENE-LIS-EFCTV-CD"
+        "patternUri": "https://bluebutton.cms.gov/fhir/CodeSystem/CLM-PRVDR-TYPE-CD"
       }
     ]
   }

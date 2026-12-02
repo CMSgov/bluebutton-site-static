@@ -1,18 +1,19 @@
 {
   "resourceType": "StructureDefinition",
-  "id": "CLM-PRVDR-PRTCPTG-CD",
-  "url": "https://bluebutton.cms.gov/fhir/StructureDefinition/CLM-PRVDR-TYPE-CD",
-  "name": "CLM_PRVDR_TYPE_CD",
-  "title": "Provider Type Code",
-  "status": "draft",
-  "description": "Code identifying the type of provider furnishing the service for this line item on the claim. Also used for conveying supplier types.",
+  "id": "BENE-CMBND-DEEMD-IND",
+  "url": "https://bluebutton.cms.gov/fhir/StructureDefinition/BENE-CMBND-DEEMD-IND",
+  "version": "1.0.0",
+  "name": "BENE_CMBND_DEEMD_IND",
+  "title": "Beneficiary LIS Deemed Code",
+  "status": "active",
+  "description": "Indicates whether the beneficiary has been deemed for Low Income Subsidy (LIS) coverage",
   "fhirVersion": "4.0.1",
   "kind": "complex-type",
   "abstract": false,
   "context": [
     {
       "type": "element",
-      "expression": "ExplanationOfBenefit.item"
+      "expression": "Coverage"
     }
   ],
   "type": "Extension",
@@ -23,8 +24,8 @@
       {
         "id": "Extension",
         "path": "Extension",
-        "short": "Provider Type Code",
-        "definition": "Code identifying the type of provider furnishing the service for this line item on the claim. Also used for conveying supplier types."
+        "short": "Beneficiary LIS Deemed Code",
+        "definition": "Indicates whether the beneficiary has been deemed for Low Income Subsidy (LIS) coverage"
       },
       {
         "id": "Extension.extension",
@@ -34,7 +35,7 @@
       {
         "id": "Extension.url",
         "path": "Extension.url",
-        "fixedUri": "https://bluebutton.cms.gov/fhir/StructureDefinition/CLM-PRVDR-TYPE-CD"
+        "fixedUri": "https://bluebutton.cms.gov/fhir/StructureDefinition/BENE-CMBND-DEEMD-IND"
       },
       {
         "id": "Extension.value[x]",
@@ -49,7 +50,7 @@
       {
         "id": "Extension.value[x].system",
         "path": "Extension.value[x].system",
-        "patternUri": "https://bluebutton.cms.gov/fhir/CodeSystem/CLM-PRVDR-TYPE-CD"
+        "patternUri": "https://bluebutton.cms.gov/fhir/CodeSystem/BENE-CMBND-DEEMD-IND"
       }
     ]
   }
