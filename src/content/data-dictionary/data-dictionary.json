@@ -1,6 +1,36 @@
 {
-  "version": "2.288.0",
+  "version": "2.290.0",
   "fields": [
+    {
+      "Field Name": "Actual Model Reduction Amount",
+      "Description": "The PBP/AIPBP Reduction amount withheld from payment to the provider.",
+      "FHIR Resource": "ExplanationOfBenefit",
+      "Coverage / Claim Type": [
+        "HHA",
+        "Hospice",
+        "Inpatient",
+        "Outpatient",
+        "SNF"
+      ],
+      "fhirPath": "ExplanationOfBenefit.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication' and code='CLM_PBP_RDCTN_AMT').exists()).amount.value",
+      "example": 708.04,
+      "notes": null,
+      "sourceView": null,
+      "sourceColumn": null,
+      "bfdDerived": true,
+      "sources": [
+        "FISS",
+        "NCH"
+      ],
+      "referenceTable": "",
+      "cclfMapping": [
+        "CCFLA.CLM_PBP_RDCTN_AMT"
+      ],
+      "ccwMapping": null,
+      "profiles": [
+        "CMS"
+      ]
+    },
     {
       "Field Name": "Add On Payment Amount",
       "Description": "The new patient or initial Medicare visit add-on payment amount of the Federally Qualified Health Center (FQHC) claim.",
@@ -2237,6 +2267,40 @@
         "CCLF6.CLM_EFCTV_DT"
       ],
       "ccwMapping": null,
+      "profiles": [
+        "Basis",
+        "Regular",
+        "CMS"
+      ]
+    },
+    {
+      "Field Name": "Claim Facility Provider OSCAR Number",
+      "Description": "A facility's Medicare/Medicaid identification number, also known as a Medicare/Medicaid Provider Number, or CCN. This number verifies that a provider has been Medicare certified for a particular type of services. Note: The OSCAR was renamed to CMS Certification Number (CCN) in 2007 by CMS.",
+      "FHIR Resource": "ExplanationOfBenefit",
+      "Coverage / Claim Type": [
+        "HHA",
+        "Hospice",
+        "Inpatient",
+        "Outpatient",
+        "SNF"
+      ],
+      "fhirPath": "ExplanationOfBenefit.item.extension.where(url='https://bluebutton.cms.gov/fhir/StructureDefinition/CLM-FAC-PRVDR-OSCAR-NUM').value.code",
+      "example": "",
+      "notes": "This will sometimes be populated on Practitioners, even though individuals cannot be assigned an OSCAR number.",
+      "sourceView": "V2_MDCR_CLM_LINE",
+      "sourceColumn": "CLM_FAC_PRVDR_OSCAR_NUM",
+      "bfdDerived": null,
+      "sources": [
+        "FISS",
+        "NCH"
+      ],
+      "referenceTable": "",
+      "cclfMapping": [
+        "CCLF2.CLM_FAC_PRVDR_OSCAR_NUM"
+      ],
+      "ccwMapping": [
+        "PRVDR_NUM"
+      ],
       "profiles": [
         "Basis",
         "Regular",
@@ -5085,6 +5149,31 @@
       ]
     },
     {
+      "Field Name": "Dialysis Billing Period Minutes",
+      "Description": "Total number of minutes of dialysis provided during the billing period.",
+      "FHIR Resource": "ExplanationOfBenefit",
+      "Coverage / Claim Type": [
+        "Inpatient",
+        "Outpatient"
+      ],
+      "fhirPath": "ExplanationOfBenefit.supportingInfo.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Supporting-Information').exists() and category.coding.where(code='CLM_DLYS_MIN_AMT').exists()).value.value",
+      "example": 2022,
+      "notes": null,
+      "sourceView": null,
+      "sourceColumn": null,
+      "bfdDerived": true,
+      "sources": [
+        "FISS",
+        "NCH"
+      ],
+      "referenceTable": "",
+      "cclfMapping": null,
+      "ccwMapping": null,
+      "profiles": [
+        "CMS"
+      ]
+    },
+    {
       "Field Name": "Dispensing Status Code",
       "Description": "Code indicating the dispensing status.",
       "FHIR Resource": "ExplanationOfBenefit",
@@ -5751,6 +5840,32 @@
       ]
     },
     {
+      "Field Name": "Incentive Payment Adjustment Amount",
+      "Description": "The merit based incentive payment system adjustment amount.",
+      "FHIR Resource": "ExplanationOfBenefit",
+      "Coverage / Claim Type": [
+        "Outpatient"
+      ],
+      "fhirPath": "ExplanationOfBenefit.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication' and code='CLM_MIPS_PMT_AMT').exists()).amount.value",
+      "example": 2007.08,
+      "notes": null,
+      "sourceView": null,
+      "sourceColumn": null,
+      "bfdDerived": true,
+      "sources": [
+        "FISS",
+        "NCH"
+      ],
+      "referenceTable": "",
+      "cclfMapping": [
+        "CCFLA.CLM_MIPS_PMT_AMT"
+      ],
+      "ccwMapping": null,
+      "profiles": [
+        "CMS"
+      ]
+    },
+    {
       "Field Name": "Inpatient/Outpatient Total Deduction Amount",
       "Description": "An amount identifying the portion applied toward the deductible a beneficiary is responsible for.",
       "FHIR Resource": "ExplanationOfBenefit",
@@ -5851,27 +5966,6 @@
     },
     {
       "Field Name": "Last Updated Time",
-      "Description": "This field represents the last time that an ExplanationOfBenefit was updated.",
-      "FHIR Resource": "ExplanationOfBenefit",
-      "Coverage / Claim Type": [
-        "PriorAuth"
-      ],
-      "fhirPath": "ExplanationOfBenefit.meta.lastUpdated",
-      "example": "",
-      "notes": null,
-      "sourceView": null,
-      "sourceColumn": null,
-      "bfdDerived": null,
-      "sources": [
-        "CWF"
-      ],
-      "referenceTable": "",
-      "cclfMapping": null,
-      "ccwMapping": null,
-      "profiles": null
-    },
-    {
-      "Field Name": "Last Updated Time",
       "Description": "The date the coverage information was last updated",
       "FHIR Resource": "Coverage",
       "Coverage / Claim Type": [
@@ -5902,6 +5996,27 @@
       "sourceColumn": null,
       "bfdDerived": true,
       "sources": null,
+      "referenceTable": "",
+      "cclfMapping": null,
+      "ccwMapping": null,
+      "profiles": null
+    },
+    {
+      "Field Name": "Last Updated Time",
+      "Description": "This field represents the last time that an ExplanationOfBenefit was updated.",
+      "FHIR Resource": "ExplanationOfBenefit",
+      "Coverage / Claim Type": [
+        "PriorAuth"
+      ],
+      "fhirPath": "ExplanationOfBenefit.meta.lastUpdated",
+      "example": "",
+      "notes": null,
+      "sourceView": null,
+      "sourceColumn": null,
+      "bfdDerived": null,
+      "sources": [
+        "CWF"
+      ],
       "referenceTable": "",
       "cclfMapping": null,
       "ccwMapping": null,
@@ -6546,16 +6661,16 @@
       "Description": "A payment adjustment given to hospitals to account for the higher costs per discharge for low-income hospitals under the Inpatient Prospective Payment System (IPPS).",
       "FHIR Resource": "ExplanationOfBenefit",
       "Coverage / Claim Type": [
-        "Inpatient",
-        "SNF"
+        "Inpatient"
       ],
       "fhirPath": "ExplanationOfBenefit.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication') and category.coding.where(code='CLM_INSTNL_LOW_VOL_PMT_AMT')).amount.value",
-      "example": 2936.48,
+      "example": 822.28,
       "notes": null,
       "sourceView": "V2_MDCR_CLM_INSTNL",
       "sourceColumn": "CLM_INSTNL_LOW_VOL_PMT_AMT",
-      "bfdDerived": null,
+      "bfdDerived": true,
       "sources": [
+        "FISS",
         "NCH"
       ],
       "referenceTable": "",
@@ -6865,6 +6980,36 @@
       "profiles": null
     },
     {
+      "Field Name": "Medicare Payment Before Model Reduction Amount",
+      "Description": "The amount that would have paid prior in the absence of PBP/AIPBP Reduction.",
+      "FHIR Resource": "ExplanationOfBenefit",
+      "Coverage / Claim Type": [
+        "HHA",
+        "Hospice",
+        "Inpatient",
+        "Outpatient",
+        "SNF"
+      ],
+      "fhirPath": "ExplanationOfBenefit.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication' and code='CLM_PBP_INCLSN_AMT').exists()).amount.value",
+      "example": 207.08,
+      "notes": null,
+      "sourceView": null,
+      "sourceColumn": null,
+      "bfdDerived": true,
+      "sources": [
+        "FISS",
+        "NCH"
+      ],
+      "referenceTable": "",
+      "cclfMapping": [
+        "CCFLA.CLM_PBP_INCLSN_AMT"
+      ],
+      "ccwMapping": null,
+      "profiles": [
+        "CMS"
+      ]
+    },
+    {
       "Field Name": "Medicare Status Code",
       "Description": "A code identifying the reason for a beneficiary's entitlement to Medicare benefits.    Reference table: BENE_MDCR_STUS_CD",
       "FHIR Resource": "Coverage",
@@ -7124,6 +7269,32 @@
       ]
     },
     {
+      "Field Name": "New Technology Add-On Payment Amount",
+      "Description": "Indicates the amount of Medicare additional payment for new technology.",
+      "FHIR Resource": "ExplanationOfBenefit",
+      "Coverage / Claim Type": [
+        "Inpatient"
+      ],
+      "fhirPath": "ExplanationOfBenefit.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication' and code='CLM_MDCR_NEW_TECH_AMT').exists()).amount.value",
+      "example": 832.28,
+      "notes": null,
+      "sourceView": null,
+      "sourceColumn": null,
+      "bfdDerived": true,
+      "sources": [
+        "FISS",
+        "NCH"
+      ],
+      "referenceTable": "",
+      "cclfMapping": [
+        "CCFLA.CLM_MDCR_NEW_TECH_AMT"
+      ],
+      "ccwMapping": null,
+      "profiles": [
+        "CMS"
+      ]
+    },
+    {
       "Field Name": "Non Utilization Day Count",
       "Description": "The number of inpatient days of care not covered by the primary provider or by Medicare facility utilization. [HRMZ]",
       "FHIR Resource": "ExplanationOfBenefit",
@@ -7315,7 +7486,7 @@
         "Inpatient"
       ],
       "fhirPath": "ExplanationOfBenefit.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication' and code='CLM_OPRTNL_DSPRTNT_AMT').exists()).amount.value",
-      "example": "",
+      "example": 9646.57,
       "notes": null,
       "sourceView": null,
       "sourceColumn": null,
@@ -7340,10 +7511,11 @@
       "Description": "This is one component of the total amount that is payable on PPS claims, and reflects the IME (indirect medical education) payments for operating expenses (such as labor) for the claim. Note: This field is a sum of the CLM_VAL.CLM_VAL_AMT amounts where CLM_VAL_CD is the IME share code.",
       "FHIR Resource": "ExplanationOfBenefit",
       "Coverage / Claim Type": [
-        "Inpatient"
+        "Inpatient",
+        "Outpatient"
       ],
       "fhirPath": "ExplanationOfBenefit.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication' and code='CLM_OPRTNL_IME_AMT').exists()).amount.value",
-      "example": "",
+      "example": 2389.44,
       "notes": null,
       "sourceView": null,
       "sourceColumn": null,
@@ -7359,6 +7531,34 @@
       "ccwMapping": [
         "IME_OP_CLM_VAL_AMT"
       ],
+      "profiles": [
+        "CMS"
+      ]
+    },
+    {
+      "Field Name": "Operating Outlier Amount",
+      "Description": "Reports the amount of operating outlier payment amount made.",
+      "FHIR Resource": "ExplanationOfBenefit",
+      "Coverage / Claim Type": [
+        "HHA",
+        "Inpatient",
+        "Outpatient"
+      ],
+      "fhirPath": "ExplanationOfBenefit.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication' and code='CLM_OPRTNL_OUTLR_AMT').exists()).amount.value",
+      "example": 1115.08,
+      "notes": null,
+      "sourceView": null,
+      "sourceColumn": null,
+      "bfdDerived": true,
+      "sources": [
+        "FISS",
+        "NCH"
+      ],
+      "referenceTable": "",
+      "cclfMapping": [
+        "CCFLA.CLM_OPRTNL_OUTLR_AMT"
+      ],
+      "ccwMapping": null,
       "profiles": [
         "CMS"
       ]
@@ -9713,6 +9913,36 @@
       ],
       "referenceTable": "",
       "cclfMapping": null,
+      "ccwMapping": null,
+      "profiles": [
+        "CMS"
+      ]
+    },
+    {
+      "Field Name": "Sequestration Adjustment Amount",
+      "Description": "The amount adjusted by sequestration.",
+      "FHIR Resource": "ExplanationOfBenefit",
+      "Coverage / Claim Type": [
+        "HHA",
+        "Hospice",
+        "Inpatient",
+        "Outpatient",
+        "SNF"
+      ],
+      "fhirPath": "ExplanationOfBenefit.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication' and code='CLM_SQSTRTN_RDCTN_AMT').exists()).amount.value",
+      "example": 802.18,
+      "notes": null,
+      "sourceView": null,
+      "sourceColumn": null,
+      "bfdDerived": true,
+      "sources": [
+        "FISS",
+        "NCH"
+      ],
+      "referenceTable": "",
+      "cclfMapping": [
+        "CCFLA.CLM_SQSTRTN_RDCTN_AMT"
+      ],
       "ccwMapping": null,
       "profiles": [
         "CMS"
