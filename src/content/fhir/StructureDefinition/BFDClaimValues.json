@@ -1,0 +1,52 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "BFDClaimValues",
+  "url": "http://hl7.org/fhir/StructureDefinition/BFDClaimValues",
+  "name": "BFDClaimValues",
+  "title": "IDR BFDClaimValues Base. Ignore in DD Generation",
+  "status": "draft",
+  "description": "IDR BFDClaimValues Base. Ignore in DD Generation",
+  "fhirVersion": "4.0.1",
+  "kind": "logical",
+  "abstract": false,
+  "type": "BFDClaimValues",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Base",
+  "derivation": "specialization",
+  "differential": {
+    "element": [
+      {
+        "id": "BFDClaimValues",
+        "path": "BFDClaimValues",
+        "label": "IDR BFDClaimValues Base. Ignore in DD Generation",
+        "short": "IDR BFDClaimValues Base. Ignore in DD Generation",
+        "definition": "IDR BFDClaimValues Base. Ignore in DD Generation"
+      },
+      {
+        "id": "BFDClaimValues.CLM_VAL_CD",
+        "path": "BFDClaimValues.CLM_VAL_CD",
+        "short": "Claim Value Code",
+        "definition": "The code representing the claim amount type.",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "BFDClaimValues.CLM_VAL_AMT",
+        "path": "BFDClaimValues.CLM_VAL_AMT",
+        "short": "Claim Value Amount",
+        "definition": "The claim amount.",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -19,6 +19,11 @@
       "definition": "Number of whole pints of blood furnished to the beneficiary, as reported on the carrier claim (non-DMERC)."
     },
     {
+      "code": "CLM_DLYS_MIN_AMT",
+      "display": "Dialysis Billing Period Minutes",
+      "definition": "Total number of minutes of dialysis provided during the billing period."
+    },
+    {
       "code": "CLM_MDCR_INSTNL_MCO_PD_SW",
       "display": "MCO Paid Switch",
       "definition": "A switch indicating whether or not a Managed Care Organization (MCO) has paid the provider for an institutional claim."
@@ -269,5 +274,5 @@
       "definition": "Identifies the state that the provider providing the service is located in"
     }
   ],
-  "count": 52
+  "count": 53
 }

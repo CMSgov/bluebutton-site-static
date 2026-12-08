@@ -184,6 +184,11 @@
       "definition": "An amount paid to a beneficiary for a submitted claim."
     },
     {
+      "code": "CLM_OPRTNL_OUTLR_AMT",
+      "display": "Operating Outlier Amount",
+      "definition": "Reports the operating outlier payment amount made."
+    },
+    {
       "code": "CLM_OPRTNL_DSPRTNT_AMT",
       "display": "Operating Disproportionate Share Amount",
       "definition": "This is one component of the total amount that is payable on prospective payment system (PPS) claims and reflects the DSH (disproportionate share hospital) payments for operating expenses (such as labor) for the claim."
@@ -192,6 +197,36 @@
       "code": "CLM_OPRTNL_IME_AMT",
       "display": "Operating Indirect Medical Education Amount",
       "definition": "This is one component of the total amount that is payable on PPS claims, and reflects the IME (indirect medical education) payments for operating expenses (such as labor) for the claim."
+    },
+    {
+      "code": "CLM_SQSTRTN_RDCTN_AMT",
+      "display": "Sequestration Adjustment Amount",
+      "definition": "The amount adjusted by sequestration."
+    },
+    {
+      "code": "CLM_INSTNL_LOW_VOL_PMT_AMT",
+      "display": "Low Volume Payment Amount",
+      "definition": "A PAYMENT ADJUSTMENT GIVEN TO HOSPITALS TO ACCOUNT FOR THE HIGHER COSTS PER DISCHARGE FOR LOW INCOME HOSPITALS UNDER INPATIENT PROSPECTIVE PAYMENT SYSTEM (IPPS)"
+    },
+    {
+      "code": "CLM_MDCR_NEW_TECH_AMT",
+      "display": "New Technology Add-On Payment Amount",
+      "definition": "Indicates the amount of Medicare additional payment for new technology."
+    },
+    {
+      "code": "CLM_PBP_INCLSN_AMT",
+      "display": "Medicare Payment Before Model Reduction Amount",
+      "definition": "The amount that Medicare would have paid prior in the absence of PBP/AIPBP Reduction."
+    },
+    {
+      "code": "CLM_PBP_RDCTN_AMT",
+      "display": "Actual Model Reduction Amount",
+      "definition": "The PBP/AIPBP Reduction amount withheld from payment to the provider."
+    },
+    {
+      "code": "CLM_MIPS_PMT_AMT",
+      "display": "Incentive Payment Adjustment Amount",
+      "definition": "The merit based incentive payment system adjustment amount."
     },
     {
       "code": "CLM_BLOOD_LBLTY_AMT",
@@ -394,11 +429,6 @@
       "definition": "THIS FIELD REPRESENTS THE HOSPITAL VALUE BASED PURCHASING AMOUNT.  THIS COULD BE AN ADDITIONAL PAYMENT ON THE CLAIM OR A REDUCTION, DEPENDING ON THE HOSPITALÒ² SCORE."
     },
     {
-      "code": "CLM_INSTNL_LOW_VOL_PMT_AMT",
-      "display": "Low Volume Payment Amount",
-      "definition": "A PAYMENT ADJUSTMENT GIVEN TO HOSPITALS TO ACCOUNT FOR THE HIGHER COSTS PER DISCHARGE FOR LOW INCOME HOSPITALS UNDER INPATIENT PROSPECTIVE PAYMENT SYSTEM (IPPS)"
-    },
-    {
       "code": "CLM_MDCR_IP_1ST_YR_RATE_AMT",
       "display": "First Year Rate Amount",
       "definition": "EFFECTIVE WITH NCH VERSION H, THE CHARGE FOR EACH DAY OF COINSURANCE DURING THE FIRST YEAR IN THE BILL (USED FOR INTERNAL CWFMQA EDITING PURPOSES).  NOTE:  BEGINNING WITH NCH WEEKLY PROCESS DATE 10/3/97 THIS FIELD WAS POPULATED WITH DATA. CLAIMS PROCESSED PRIOR TO 10/3/97 SHOULD CONTAIN ZEROES IN THIS NCH FIELD.  EXCEPTION: DURING THE NCH VERSION H CONVERSION INVALID DATA MAY HAVE BEEN POPULATED FOR PRIOR PERIODS.   DISREGARD ANY DATA PRESENT IN THIS FIELD ON CLAIMS WITH NCH WEEKLY PROCESS DATE EARLIER THAN 10/3/97. [NCH]"
@@ -514,5 +544,5 @@
       "definition": "The total rx cost amount. This variable is the total cost of the prescription drug event and is taken directly from the original PDE. Sum of ingredient cost + dispensing fee + sales tax + vaccine administration fee, if any."
     }
   ],
-  "count": 101
+  "count": 107
 }
