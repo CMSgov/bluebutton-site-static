@@ -1981,6 +1981,19 @@
             "code": "string"
           }
         ]
+      },
+      {
+        "id": "LineItemComponent.CLM_FAC_PRVDR_OSCAR_NUM",
+        "path": "LineItemComponent.CLM_FAC_PRVDR_OSCAR_NUM",
+        "short": "Claim Facility Provider OSCAR Number",
+        "definition": "A facility's Medicare/Medicaid identification number, also known as a Medicare/Medicaid Provider Number, or CCN. This number verifies that a provider has been Medicare certified for a particular type of services. Note: The OSCAR was renamed to CMS Certification Number (CCN) in 2007 by CMS.",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
       }
     ]
   }

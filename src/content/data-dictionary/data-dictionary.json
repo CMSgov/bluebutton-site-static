@@ -1,6 +1,36 @@
 {
-  "version": "2.284.0",
+  "version": "2.290.0",
   "fields": [
+    {
+      "Field Name": "Actual Model Reduction Amount",
+      "Description": "The PBP/AIPBP Reduction amount withheld from payment to the provider.",
+      "FHIR Resource": "ExplanationOfBenefit",
+      "Coverage / Claim Type": [
+        "HHA",
+        "Hospice",
+        "Inpatient",
+        "Outpatient",
+        "SNF"
+      ],
+      "fhirPath": "ExplanationOfBenefit.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication' and code='CLM_PBP_RDCTN_AMT').exists()).amount.value",
+      "example": 708.04,
+      "notes": null,
+      "sourceView": null,
+      "sourceColumn": null,
+      "bfdDerived": true,
+      "sources": [
+        "FISS",
+        "NCH"
+      ],
+      "referenceTable": "",
+      "cclfMapping": [
+        "CCFLA.CLM_PBP_RDCTN_AMT"
+      ],
+      "ccwMapping": null,
+      "profiles": [
+        "CMS"
+      ]
+    },
     {
       "Field Name": "Add On Payment Amount",
       "Description": "The new patient or initial Medicare visit add-on payment amount of the Federally Qualified Health Center (FQHC) claim.",
@@ -2244,6 +2274,40 @@
       ]
     },
     {
+      "Field Name": "Claim Facility Provider OSCAR Number",
+      "Description": "A facility's Medicare/Medicaid identification number, also known as a Medicare/Medicaid Provider Number, or CCN. This number verifies that a provider has been Medicare certified for a particular type of services. Note: The OSCAR was renamed to CMS Certification Number (CCN) in 2007 by CMS.",
+      "FHIR Resource": "ExplanationOfBenefit",
+      "Coverage / Claim Type": [
+        "HHA",
+        "Hospice",
+        "Inpatient",
+        "Outpatient",
+        "SNF"
+      ],
+      "fhirPath": "ExplanationOfBenefit.item.extension.where(url='https://bluebutton.cms.gov/fhir/StructureDefinition/CLM-FAC-PRVDR-OSCAR-NUM').value.code",
+      "example": "",
+      "notes": "This will sometimes be populated on Practitioners, even though individuals cannot be assigned an OSCAR number.",
+      "sourceView": "V2_MDCR_CLM_LINE",
+      "sourceColumn": "CLM_FAC_PRVDR_OSCAR_NUM",
+      "bfdDerived": null,
+      "sources": [
+        "FISS",
+        "NCH"
+      ],
+      "referenceTable": "",
+      "cclfMapping": [
+        "CCLF2.CLM_FAC_PRVDR_OSCAR_NUM"
+      ],
+      "ccwMapping": [
+        "PRVDR_NUM"
+      ],
+      "profiles": [
+        "Basis",
+        "Regular",
+        "CMS"
+      ]
+    },
+    {
       "Field Name": "Claim From Date",
       "Description": "A date identifying the first day services are provided to a beneficiary.",
       "FHIR Resource": "ExplanationOfBenefit",
@@ -2260,8 +2324,12 @@
         "DDPS"
       ],
       "referenceTable": "",
-      "cclfMapping": null,
-      "ccwMapping": null,
+      "cclfMapping": [
+        "CCLF7.CLM_LINE_FROM_DT"
+      ],
+      "ccwMapping": [
+        "SRVC_DT"
+      ],
       "profiles": [
         "Basis",
         "Regular",
@@ -2805,32 +2873,6 @@
         "REV_CNTR_BLOOD_DDCTBL_AMT"
       ],
       "profiles": [
-        "CMS"
-      ]
-    },
-    {
-      "Field Name": "Claim Line Covered Paid Amount",
-      "Description": "An amount identifying the Medicare payment for a line item service.",
-      "FHIR Resource": "ExplanationOfBenefit",
-      "Coverage / Claim Type": [
-        "Pharmacy"
-      ],
-      "fhirPath": "ExplanationOfBenefit.item.adjudication.where(category.coding.where(system='http://terminology.hl7.org/CodeSystem/adjudication' and code='benefit').exists()).amount.value",
-      "example": 654769.78,
-      "notes": null,
-      "sourceView": "V2_MDCR_CLM_LINE",
-      "sourceColumn": "CLM_LINE_CVRD_PD_AMT",
-      "bfdDerived": null,
-      "sources": [
-        "DDPS"
-      ],
-      "referenceTable": "",
-      "cclfMapping": null,
-      "ccwMapping": [
-        "CVRD_D_PLAN_PD_AMT"
-      ],
-      "profiles": [
-        "Regular",
         "CMS"
       ]
     },
@@ -4163,31 +4205,6 @@
       "Description": "A date identifying the last day services are provided to a beneficiary. Note: For drug claims, this date is when the prescription was filled.",
       "FHIR Resource": "ExplanationOfBenefit",
       "Coverage / Claim Type": [
-        "Pharmacy"
-      ],
-      "fhirPath": "ExplanationOfBenefit.billablePeriod.end",
-      "example": "2018-11-20",
-      "notes": null,
-      "sourceView": "V2_MDCR_CLM",
-      "sourceColumn": "CLM_THRU_DT",
-      "bfdDerived": null,
-      "sources": [
-        "DDPS"
-      ],
-      "referenceTable": "",
-      "cclfMapping": null,
-      "ccwMapping": null,
-      "profiles": [
-        "Basis",
-        "Regular",
-        "CMS"
-      ]
-    },
-    {
-      "Field Name": "Claim Thru Date",
-      "Description": "A date identifying the last day services are provided to a beneficiary. Note: For drug claims, this date is when the prescription was filled.",
-      "FHIR Resource": "ExplanationOfBenefit",
-      "Coverage / Claim Type": [
         "Carrier",
         "DME",
         "HHA",
@@ -5132,6 +5149,31 @@
       ]
     },
     {
+      "Field Name": "Dialysis Billing Period Minutes",
+      "Description": "Total number of minutes of dialysis provided during the billing period.",
+      "FHIR Resource": "ExplanationOfBenefit",
+      "Coverage / Claim Type": [
+        "Inpatient",
+        "Outpatient"
+      ],
+      "fhirPath": "ExplanationOfBenefit.supportingInfo.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Supporting-Information').exists() and category.coding.where(code='CLM_DLYS_MIN_AMT').exists()).value.value",
+      "example": 2022,
+      "notes": null,
+      "sourceView": null,
+      "sourceColumn": null,
+      "bfdDerived": true,
+      "sources": [
+        "FISS",
+        "NCH"
+      ],
+      "referenceTable": "",
+      "cclfMapping": null,
+      "ccwMapping": null,
+      "profiles": [
+        "CMS"
+      ]
+    },
+    {
       "Field Name": "Dispensing Status Code",
       "Description": "Code indicating the dispensing status.",
       "FHIR Resource": "ExplanationOfBenefit",
@@ -5798,6 +5840,32 @@
       ]
     },
     {
+      "Field Name": "Incentive Payment Adjustment Amount",
+      "Description": "The merit based incentive payment system adjustment amount.",
+      "FHIR Resource": "ExplanationOfBenefit",
+      "Coverage / Claim Type": [
+        "Outpatient"
+      ],
+      "fhirPath": "ExplanationOfBenefit.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication' and code='CLM_MIPS_PMT_AMT').exists()).amount.value",
+      "example": 2007.08,
+      "notes": null,
+      "sourceView": null,
+      "sourceColumn": null,
+      "bfdDerived": true,
+      "sources": [
+        "FISS",
+        "NCH"
+      ],
+      "referenceTable": "",
+      "cclfMapping": [
+        "CCFLA.CLM_MIPS_PMT_AMT"
+      ],
+      "ccwMapping": null,
+      "profiles": [
+        "CMS"
+      ]
+    },
+    {
       "Field Name": "Inpatient/Outpatient Total Deduction Amount",
       "Description": "An amount identifying the portion applied toward the deductible a beneficiary is responsible for.",
       "FHIR Resource": "ExplanationOfBenefit",
@@ -5898,27 +5966,6 @@
     },
     {
       "Field Name": "Last Updated Time",
-      "Description": "This field represents the last time that an ExplanationOfBenefit was updated.",
-      "FHIR Resource": "ExplanationOfBenefit",
-      "Coverage / Claim Type": [
-        "PriorAuth"
-      ],
-      "fhirPath": "ExplanationOfBenefit.meta.lastUpdated",
-      "example": "",
-      "notes": null,
-      "sourceView": null,
-      "sourceColumn": null,
-      "bfdDerived": null,
-      "sources": [
-        "CWF"
-      ],
-      "referenceTable": "",
-      "cclfMapping": null,
-      "ccwMapping": null,
-      "profiles": null
-    },
-    {
-      "Field Name": "Last Updated Time",
       "Description": "The date the coverage information was last updated",
       "FHIR Resource": "Coverage",
       "Coverage / Claim Type": [
@@ -5949,6 +5996,27 @@
       "sourceColumn": null,
       "bfdDerived": true,
       "sources": null,
+      "referenceTable": "",
+      "cclfMapping": null,
+      "ccwMapping": null,
+      "profiles": null
+    },
+    {
+      "Field Name": "Last Updated Time",
+      "Description": "This field represents the last time that an ExplanationOfBenefit was updated.",
+      "FHIR Resource": "ExplanationOfBenefit",
+      "Coverage / Claim Type": [
+        "PriorAuth"
+      ],
+      "fhirPath": "ExplanationOfBenefit.meta.lastUpdated",
+      "example": "",
+      "notes": null,
+      "sourceView": null,
+      "sourceColumn": null,
+      "bfdDerived": null,
+      "sources": [
+        "CWF"
+      ],
       "referenceTable": "",
       "cclfMapping": null,
       "ccwMapping": null,
@@ -6072,35 +6140,6 @@
       ],
       "ccwMapping": [
         "LINE_ICD_DGNS_CD"
-      ],
-      "profiles": [
-        "Basis",
-        "Regular",
-        "CMS"
-      ]
-    },
-    {
-      "Field Name": "Line Item From Date",
-      "Description": "A date indicating the first day of service for a line item.",
-      "FHIR Resource": "ExplanationOfBenefit",
-      "Coverage / Claim Type": [
-        "Pharmacy"
-      ],
-      "fhirPath": "ExplanationOfBenefit.item.serviced",
-      "example": "2018-11-19",
-      "notes": null,
-      "sourceView": "V2_MDCR_CLM_LINE",
-      "sourceColumn": "CLM_LINE_FROM_DT",
-      "bfdDerived": null,
-      "sources": [
-        "DDPS"
-      ],
-      "referenceTable": "",
-      "cclfMapping": [
-        "CCLF7.CLM_LINE_FROM_DT"
-      ],
-      "ccwMapping": [
-        "SRVC_DT"
       ],
       "profiles": [
         "Basis",
@@ -6622,16 +6661,16 @@
       "Description": "A payment adjustment given to hospitals to account for the higher costs per discharge for low-income hospitals under the Inpatient Prospective Payment System (IPPS).",
       "FHIR Resource": "ExplanationOfBenefit",
       "Coverage / Claim Type": [
-        "Inpatient",
-        "SNF"
+        "Inpatient"
       ],
       "fhirPath": "ExplanationOfBenefit.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication') and category.coding.where(code='CLM_INSTNL_LOW_VOL_PMT_AMT')).amount.value",
-      "example": 2936.48,
+      "example": 822.28,
       "notes": null,
       "sourceView": "V2_MDCR_CLM_INSTNL",
       "sourceColumn": "CLM_INSTNL_LOW_VOL_PMT_AMT",
-      "bfdDerived": null,
+      "bfdDerived": true,
       "sources": [
+        "FISS",
         "NCH"
       ],
       "referenceTable": "",
@@ -6941,6 +6980,36 @@
       "profiles": null
     },
     {
+      "Field Name": "Medicare Payment Before Model Reduction Amount",
+      "Description": "The amount that would have paid prior in the absence of PBP/AIPBP Reduction.",
+      "FHIR Resource": "ExplanationOfBenefit",
+      "Coverage / Claim Type": [
+        "HHA",
+        "Hospice",
+        "Inpatient",
+        "Outpatient",
+        "SNF"
+      ],
+      "fhirPath": "ExplanationOfBenefit.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication' and code='CLM_PBP_INCLSN_AMT').exists()).amount.value",
+      "example": 207.08,
+      "notes": null,
+      "sourceView": null,
+      "sourceColumn": null,
+      "bfdDerived": true,
+      "sources": [
+        "FISS",
+        "NCH"
+      ],
+      "referenceTable": "",
+      "cclfMapping": [
+        "CCFLA.CLM_PBP_INCLSN_AMT"
+      ],
+      "ccwMapping": null,
+      "profiles": [
+        "CMS"
+      ]
+    },
+    {
       "Field Name": "Medicare Status Code",
       "Description": "A code identifying the reason for a beneficiary's entitlement to Medicare benefits.    Reference table: BENE_MDCR_STUS_CD",
       "FHIR Resource": "Coverage",
@@ -7200,6 +7269,32 @@
       ]
     },
     {
+      "Field Name": "New Technology Add-On Payment Amount",
+      "Description": "Indicates the amount of Medicare additional payment for new technology.",
+      "FHIR Resource": "ExplanationOfBenefit",
+      "Coverage / Claim Type": [
+        "Inpatient"
+      ],
+      "fhirPath": "ExplanationOfBenefit.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication' and code='CLM_MDCR_NEW_TECH_AMT').exists()).amount.value",
+      "example": 832.28,
+      "notes": null,
+      "sourceView": null,
+      "sourceColumn": null,
+      "bfdDerived": true,
+      "sources": [
+        "FISS",
+        "NCH"
+      ],
+      "referenceTable": "",
+      "cclfMapping": [
+        "CCFLA.CLM_MDCR_NEW_TECH_AMT"
+      ],
+      "ccwMapping": null,
+      "profiles": [
+        "CMS"
+      ]
+    },
+    {
       "Field Name": "Non Utilization Day Count",
       "Description": "The number of inpatient days of care not covered by the primary provider or by Medicare facility utilization. [HRMZ]",
       "FHIR Resource": "ExplanationOfBenefit",
@@ -7311,31 +7406,6 @@
       ]
     },
     {
-      "Field Name": "Noncovered Paid Amount",
-      "Description": "The net amount paid by a plan for a noncovered product or service, such as a noncovered drug for Part D.",
-      "FHIR Resource": "ExplanationOfBenefit",
-      "Coverage / Claim Type": [
-        "Pharmacy"
-      ],
-      "fhirPath": "ExplanationOfBenefit.item.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication') and category.coding.where(code='CLM_LINE_NCVRD_PD_AMT')).amount.value",
-      "example": 199567.29,
-      "notes": null,
-      "sourceView": "V2_MDCR_CLM_LINE",
-      "sourceColumn": "CLM_LINE_NCVRD_PD_AMT",
-      "bfdDerived": null,
-      "sources": [
-        "DDPS"
-      ],
-      "referenceTable": "",
-      "cclfMapping": null,
-      "ccwMapping": [
-        "NCVRD_PLAN_PD_AMT"
-      ],
-      "profiles": [
-        "CMS"
-      ]
-    },
-    {
       "Field Name": "Noncovered Stay From Date",
       "Description": "Effective with NCH version H, the beginning date of the beneficiary's noncovered stay (used for internal CWFMQA editing purposes). Note: During the version H conversion this field was populated with data throughout history (back to service year 1991). [NCH]",
       "FHIR Resource": "ExplanationOfBenefit",
@@ -7416,7 +7486,7 @@
         "Inpatient"
       ],
       "fhirPath": "ExplanationOfBenefit.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication' and code='CLM_OPRTNL_DSPRTNT_AMT').exists()).amount.value",
-      "example": "",
+      "example": 9646.57,
       "notes": null,
       "sourceView": null,
       "sourceColumn": null,
@@ -7441,10 +7511,11 @@
       "Description": "This is one component of the total amount that is payable on PPS claims, and reflects the IME (indirect medical education) payments for operating expenses (such as labor) for the claim. Note: This field is a sum of the CLM_VAL.CLM_VAL_AMT amounts where CLM_VAL_CD is the IME share code.",
       "FHIR Resource": "ExplanationOfBenefit",
       "Coverage / Claim Type": [
-        "Inpatient"
+        "Inpatient",
+        "Outpatient"
       ],
       "fhirPath": "ExplanationOfBenefit.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication' and code='CLM_OPRTNL_IME_AMT').exists()).amount.value",
-      "example": "",
+      "example": 2389.44,
       "notes": null,
       "sourceView": null,
       "sourceColumn": null,
@@ -7460,6 +7531,34 @@
       "ccwMapping": [
         "IME_OP_CLM_VAL_AMT"
       ],
+      "profiles": [
+        "CMS"
+      ]
+    },
+    {
+      "Field Name": "Operating Outlier Amount",
+      "Description": "Reports the amount of operating outlier payment amount made.",
+      "FHIR Resource": "ExplanationOfBenefit",
+      "Coverage / Claim Type": [
+        "HHA",
+        "Inpatient",
+        "Outpatient"
+      ],
+      "fhirPath": "ExplanationOfBenefit.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication' and code='CLM_OPRTNL_OUTLR_AMT').exists()).amount.value",
+      "example": 1115.08,
+      "notes": null,
+      "sourceView": null,
+      "sourceColumn": null,
+      "bfdDerived": true,
+      "sources": [
+        "FISS",
+        "NCH"
+      ],
+      "referenceTable": "",
+      "cclfMapping": [
+        "CCFLA.CLM_OPRTNL_OUTLR_AMT"
+      ],
+      "ccwMapping": null,
       "profiles": [
         "CMS"
       ]
@@ -7582,31 +7681,6 @@
       "ccwMapping": null,
       "profiles": [
         "Regular",
-        "CMS"
-      ]
-    },
-    {
-      "Field Name": "Other Third Party Paid Amount",
-      "Description": "The total amount paid by all sources other than Medicaid, Medicare, and the recipient's personal funds.",
-      "FHIR Resource": "ExplanationOfBenefit",
-      "Coverage / Claim Type": [
-        "Pharmacy"
-      ],
-      "fhirPath": "ExplanationOfBenefit.item.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication') and category.coding.where(code='CLM_LINE_OTHR_TP_PD_AMT')).amount.value",
-      "example": 586.35,
-      "notes": null,
-      "sourceView": "V2_MDCR_CLM_LINE",
-      "sourceColumn": "CLM_LINE_OTHR_TP_PD_AMT",
-      "bfdDerived": null,
-      "sources": [
-        "DDPS"
-      ],
-      "referenceTable": "",
-      "cclfMapping": null,
-      "ccwMapping": [
-        "OTHR_TROOP_AMT"
-      ],
-      "profiles": [
         "CMS"
       ]
     },
@@ -8308,33 +8382,6 @@
       "referenceTable": "",
       "cclfMapping": null,
       "ccwMapping": null,
-      "profiles": [
-        "Basis",
-        "Regular",
-        "CMS"
-      ]
-    },
-    {
-      "Field Name": "Prescribing Provider NPI Number",
-      "Description": "A number identifying the National Provider Identifier (NPI) of a prescribing provider as sourced from the NPI crosswalk reference information provided by the National Plan and Provider Enumeration System (NPPES).",
-      "FHIR Resource": "ExplanationOfBenefit",
-      "Coverage / Claim Type": [
-        "Pharmacy"
-      ],
-      "fhirPath": "ExplanationOfBenefit.careTeam.where(role.coding.where(code='prescribing').exists()).provider.identifier.where(system='http://hl7.org/fhir/sid/us-npi').value",
-      "example": "",
-      "notes": "Not all will populate an NPI. Some will be other types, see CLM_PRSBNG_PRVDR_GNRC_ID_NUM.",
-      "sourceView": "V2_MDCR_CLM",
-      "sourceColumn": "PRVDR_PRSCRBNG_PRVDR_NPI_NUM",
-      "bfdDerived": null,
-      "sources": [
-        "DDPS"
-      ],
-      "referenceTable": "",
-      "cclfMapping": null,
-      "ccwMapping": [
-        "PRSCRBR_ID"
-      ],
       "profiles": [
         "Basis",
         "Regular",
@@ -9872,6 +9919,36 @@
       ]
     },
     {
+      "Field Name": "Sequestration Adjustment Amount",
+      "Description": "The amount adjusted by sequestration.",
+      "FHIR Resource": "ExplanationOfBenefit",
+      "Coverage / Claim Type": [
+        "HHA",
+        "Hospice",
+        "Inpatient",
+        "Outpatient",
+        "SNF"
+      ],
+      "fhirPath": "ExplanationOfBenefit.adjudication.where(category.coding.where(system='https://bluebutton.cms.gov/fhir/CodeSystem/Adjudication' and code='CLM_SQSTRTN_RDCTN_AMT').exists()).amount.value",
+      "example": 802.18,
+      "notes": null,
+      "sourceView": null,
+      "sourceColumn": null,
+      "bfdDerived": true,
+      "sources": [
+        "FISS",
+        "NCH"
+      ],
+      "referenceTable": "",
+      "cclfMapping": [
+        "CCFLA.CLM_SQSTRTN_RDCTN_AMT"
+      ],
+      "ccwMapping": null,
+      "profiles": [
+        "CMS"
+      ]
+    },
+    {
       "Field Name": "Service Counts",
       "Description": "Service Counts",
       "FHIR Resource": "ExplanationOfBenefit",
@@ -9942,33 +10019,6 @@
       "cclfMapping": [
         "CCLF7.CLM_SRVC_PRVDR_GNRC_ID_NUM"
       ],
-      "ccwMapping": [
-        "SRVC_PRVDR_ID"
-      ],
-      "profiles": [
-        "Basis",
-        "Regular",
-        "CMS"
-      ]
-    },
-    {
-      "Field Name": "Service Provider NPI Number",
-      "Description": "A number identifying the National Provider Identifier (NPI) of a service provider as sourced from the NPI crosswalk reference information provided by the National Plan and Provider Enumeration System (NPPES).",
-      "FHIR Resource": "ExplanationOfBenefit",
-      "Coverage / Claim Type": [
-        "Pharmacy"
-      ],
-      "fhirPath": "ExplanationOfBenefit.contained.where(id = %root.provider.reference.substring(1)).identifier.where(system='http://hl7.org/fhir/sid/us-npi').value",
-      "example": "",
-      "notes": "CCLF7.CLM_SRVC_PRVDR_GNRC_ID_NUM can provide NCPDP numbers in .008% of instances (among other rare ID types). These are surfaced as generic ID numbers, and may require a different FHIRPath expression (using system = \"http://bluebutton.cms.gov/fhir/identifiers/GenericIdNum\").",
-      "sourceView": "V2_MDCR_CLM",
-      "sourceColumn": "PRVDR_SRVC_PRVDR_NPI_NUM",
-      "bfdDerived": null,
-      "sources": [
-        "DDPS"
-      ],
-      "referenceTable": "",
-      "cclfMapping": null,
       "ccwMapping": [
         "SRVC_PRVDR_ID"
       ],

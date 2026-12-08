@@ -138,6 +138,35 @@
         ]
       },
       {
+        "id": "SupportingInfoComponent.claimValues",
+        "path": "SupportingInfoComponent.claimValues",
+        "short": "Claim Values List",
+        "definition": "A list of claim values filtered by CLM_VAL_CD",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "BFDClaimValues",
+            "targetProfile": [
+              "https://bfd.cms.gov/fhir/StructureDefinition/BFDClaimValues"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "SupportingInfoComponent.CLM_DLYS_MIN_AMT",
+        "path": "SupportingInfoComponent.CLM_DLYS_MIN_AMT",
+        "short": "Dialysis Billing Period Minutes",
+        "definition": "Dialysis Billing Period Minutes",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
         "id": "SupportingInfoComponent.CLM_MDCR_INSTNL_MCO_PD_SW",
         "path": "SupportingInfoComponent.CLM_MDCR_INSTNL_MCO_PD_SW",
         "short": "MCO Paid Switch",
