@@ -24,7 +24,7 @@
     "astro-seo": "^1.2.0",
     "astro-typesafe-routes": "^5.2.2",
     "cva": "^1.0.0-beta.12",
-    "fast-xml-parser": "^5.12.0",
+    "fast-xml-parser": "^5.12.1",
     "papaparse": "^5.7.1",
     "preact": "^11.2.0",
     "prettier-plugin-astro": "^1.0.1",
