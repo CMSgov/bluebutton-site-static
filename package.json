@@ -55,5 +55,11 @@
     "prettier-plugin-fhirpath": "^0.0.1-alpha-2",
     "tsm": "^2.3.0",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "undici": "^8.12.4",
+    "domutils": "^4.1.0",
+    "postcss": "^8.5.18",
+    "postcss-selector-parser": "^7.1.8"
   }
 }
