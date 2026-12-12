@@ -76,6 +76,7 @@ export default defineConfig({
     '/developers': '/api-documentation/',
     '/guide': '/production-access/',
     '/resources': '/data/resources/',
+    '/cms-aligned-networks-documentation': '/bb-ias/blue-button-individual-access-services-documentation/',
     // legacy redirects
     '/v2': '/api-documentation/',
     '/blog': '/data/resources/',
