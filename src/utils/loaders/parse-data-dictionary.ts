@@ -3,12 +3,18 @@ import { z } from 'astro/zod'
 function formatExample(value: unknown): string | null {
   if (value == null)
     return null
-  if (typeof value === 'string')
-    return value.trim().length > 0 ? value : null
+  if (typeof value === 'string') {
+    return value.trim().length > 0
+      ? value
+      : null
+  }
   if (typeof value === 'number' || typeof value === 'boolean')
     return String(value)
-  if (Array.isArray(value))
-    return value.length > 0 ? JSON.stringify(value) : null
+  if (Array.isArray(value)) {
+    return value.length > 0
+      ? JSON.stringify(value)
+      : null
+  }
   if (typeof value === 'object')
     return JSON.stringify(value, null, 2)
   return null
@@ -30,7 +36,9 @@ export const fieldSchema = z.object({
   'sourceColumn': z.string().nullish(),
   'bfdDerived': z.coerce.boolean().nullish(),
   'sources': z.array(z.string()).nullish(),
-  'referenceTable': z.string().nullish().transform(v => v && v.trim().length > 0 ? v : null),
+  'referenceTable': z.string().nullish().transform(v => v && v.trim().length > 0
+    ? v
+    : null),
   'cclfMapping': z.array(z.string()).nullish(),
   'ccwMapping': z.array(z.string()).nullish(),
   'profiles': z.array(z.string()).nullish(),
@@ -72,7 +80,9 @@ export function parseDataDictionary(fileContent: string) {
   const seen = new Set<string>()
   return parsed.data.fields.map((field, index) => {
     const baseId = slugify(field.sourceColumn || field['Field Name'])
-    const id = seen.has(baseId) ? `${baseId}-${index}` : baseId
+    const id = seen.has(baseId)
+      ? `${baseId}-${index}`
+      : baseId
     seen.add(id)
 
     return { id, ...field }

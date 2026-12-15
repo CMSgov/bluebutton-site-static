@@ -57,9 +57,9 @@
     "typescript": "^5.9.3"
   },
   "overrides": {
-    "undici": "^8.12.4",
+    "undici": "^8.14.1",
     "domutils": "^4.1.0",
-    "postcss": "^8.5.18",
+    "postcss": "^8.5.23",
     "postcss-selector-parser": "^7.1.8"
   }
 }

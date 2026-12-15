@@ -19,8 +19,12 @@ function getPageRange(currentPage: number, totalPages: number): (number | 'overf
   const showPrevOverflow = currentPage > middleSlot
   const showNextOverflow = totalPages - currentPage >= middleSlot
 
-  const prevSlots = currentPage === 1 ? 0 : showPrevOverflow ? 2 : 1
-  const nextSlots = currentPage === totalPages ? 0 : showNextOverflow ? 2 : 1
+  const prevSlots = currentPage === 1
+    ? 0
+    : showPrevOverflow ? 2 : 1
+  const nextSlots = currentPage === totalPages
+    ? 0
+    : showNextOverflow ? 2 : 1
   const pageRangeSize = MAX_SLOTS - 1 - (prevSlots + nextSlots) // minus 1 for the current page
 
   let beforeSize = 0
@@ -93,12 +97,16 @@ export default function Pagination({ currentPage, totalPages, onNavigate }: Pagi
                 <li class="usa-pagination__item usa-pagination__page-no" key={item}>
                   <button
                     type="button"
-                    class={`usa-pagination__button bg-white cursor-pointer ${item === currentPage ? 'usa-current' : ''}`}
+                    class={`usa-pagination__button bg-white cursor-pointer ${item === currentPage
+                      ? 'usa-current'
+                      : ''}`}
                     style={{
                       textDecoration: 'none',
                     }}
                     aria-label={`Page ${item}`}
-                    aria-current={item === currentPage ? 'page' : undefined}
+                    aria-current={item === currentPage
+                      ? 'page'
+                      : undefined}
                     onClick={() => onNavigate(item)}
                   >
                     {item}

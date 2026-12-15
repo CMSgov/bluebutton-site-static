@@ -56,7 +56,9 @@ export default function DataDictionarySearch({ defaultFields }: { defaultFields:
         : data.total === 0
           ? 'empty'
           : 'success'
-  const totalPages = data ? Math.ceil(data.total / PAGE_SIZE) : 0
+  const totalPages = data
+    ? Math.ceil(data.total / PAGE_SIZE)
+    : 0
 
   // Announced politely on every change
   const liveMessage = !data
@@ -178,7 +180,9 @@ export default function DataDictionarySearch({ defaultFields }: { defaultFields:
 
 async function runSearch(term: string) {
   const pf = await loadPagefind()
-  return pf ? (await pf.search(term)).results : []
+  return pf
+    ? (await pf.search(term)).results
+    : []
 }
 
 async function loadPage(results: PagefindResult[], page: number) {

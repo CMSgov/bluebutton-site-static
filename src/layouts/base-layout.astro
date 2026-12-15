@@ -87,14 +87,18 @@ const getAbsolutePath = (path: string) => new URL(path, Astro.url.origin).toStri
         page_type: false,
         page_name: title,
         // default site_environment is 'production', only overwrite in non-prod
-        ...(TEALIUM_ENV !== 'prod' ? { site_environment: TEALIUM_ENV } : {}),
+        ...(TEALIUM_ENV !== 'prod'
+? { site_environment: TEALIUM_ENV }
+: {}),
       }
     </script>
     <script is:inline src={`https://tealium-tags.cms.gov/cms-bluebutton/${TEALIUM_ENV}/utag.sync.js`}></script>
   </head>
 
   <body id="page-top">
-    <a class="usa-skipnav z-top" href="#main-content">Skip to main content</a>
+    <a class="usa-skipnav z-top" href="#main-content">
+      Skip to main content
+    </a>
     <Banner />
     <Header />
     <slot />

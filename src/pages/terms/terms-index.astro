@@ -31,16 +31,14 @@ const restTerms = allTerms.slice(1)
             {` `}({currentTerms.id} - Current Version)
           </Link>
         </li>
-        {
-          restTerms.map((terms) => (
-            <li>
-              <Link to="/terms/[...slug]" params={{ slug: terms.id }}>
-                Blue Button {terms.data.title}. Published {terms.data.published_date.toLocaleDateString()}
-                {` `}({terms.id})
-              </Link>
-            </li>
-          ))
-        }
+        {restTerms.map((terms) => (
+          <li>
+            <Link to="/terms/[...slug]" params={{ slug: terms.id }}>
+              Blue Button {terms.data.title}. Published {terms.data.published_date.toLocaleDateString()}
+              {` `}({terms.id})
+            </Link>
+          </li>
+        ))}
       </ul>
     </div>
   </DocsLayout>

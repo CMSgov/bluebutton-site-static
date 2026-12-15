@@ -63,5 +63,8 @@ if (!isExternal && !isDownload) {
   rel={isExternal && !computedHref?.includes('cms.gov') ? 'noreferrer' : undefined}
   class:list={[button({ variant, size }), isExternal && showIcon ? 'usa-link--external' : '', className]}
   data-tealium={isDownload ? 'download' : undefined}
-  {...restProps}><slot />{isDownload ? <Icon icon={FileDownload} size={2} class="margin-left-05" /> : null}</a
+  {...restProps}
 >
+  <slot />
+  {isDownload ? <Icon icon={FileDownload} size={2} class="margin-left-05" /> : null}
+</a>
