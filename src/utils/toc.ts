@@ -21,9 +21,7 @@ const headingsObserver = new IntersectionObserver(
     if (!didClick) {
       // As a user scrolls, get the latest id to enter the viewport
       // When the page first loads, get the first/top-most id in the viewport
-      activeId = didScroll
-        ? [...visibleHeadingIds].pop()
-        : [...visibleHeadingIds][0]
+      activeId = didScroll ? [...visibleHeadingIds].pop() : [...visibleHeadingIds][0]
     }
 
     if (visibleHeadingIds.size > 0) {

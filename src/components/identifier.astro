@@ -31,13 +31,15 @@ import { IDENTIFIER_LINKS } from '#utils/constants'
   <nav class="usa-identifier__section usa-identifier__section--required-links padding-y-2" aria-label="Important links">
     <div class="usa-identifier__container">
       <ul class="usa-identifier__required-links-list">
-        {IDENTIFIER_LINKS.map((link) => (
-          <li class="usa-identifier__required-links-item">
-            <Link {...link} class="usa-identifier__required-link usa-link">
-              {link.label}
-            </Link>
-          </li>
-        ))}
+        {
+          IDENTIFIER_LINKS.map((link) => (
+            <li class="usa-identifier__required-links-item">
+              <Link {...link} class="usa-identifier__required-link usa-link">
+                {link.label}
+              </Link>
+            </li>
+          ))
+        }
         <li class="usa-identifier__required-links-item">
           <button
             class="usa-identifier__required-link usa-link usa-button--unstyled"
@@ -49,9 +51,7 @@ import { IDENTIFIER_LINKS } from '#utils/constants'
           </button>
         </li>
         <li class="usa-identifier__required-links-item">
-          <Link to="/sitemap" data-tealium="identifier" class="usa-identifier__required-link usa-link">
-            Sitemap
-          </Link>
+          <Link to="/sitemap" data-tealium="identifier" class="usa-identifier__required-link usa-link">Sitemap</Link>
         </li>
       </ul>
     </div>
@@ -62,9 +62,7 @@ import { IDENTIFIER_LINKS } from '#utils/constants'
   >
     <div class="usa-identifier__container">
       <div class="usa-identifier__usagov-description">Looking for U.S. government information and services?</div>
-      <Link href="https://www.usa.gov/" class="usa-link">
-        Visit USA.gov
-      </Link>
+      <Link href="https://www.usa.gov/" class="usa-link">Visit USA.gov</Link>
     </div>
   </section>
 </div>

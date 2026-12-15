@@ -32,9 +32,8 @@ const defaultFields = (await getCollection('dataDictionary'))
         href={`/v3-data-dictionary-${dataDictionary.version}.csv`}
         class="usa-button"
         download={`v3-data-dictionary-${dataDictionary.version}.csv`}
+        >v3 Data Dictionary ({dataDictionary.version}) <Icon icon={FileDownload} size={2} /></a
       >
-        v3 Data Dictionary ({dataDictionary.version}) <Icon icon={FileDownload} size={2} />
-      </a>
     </p>
 
     <div class="margin-top-5" id="data-dictionary-search">

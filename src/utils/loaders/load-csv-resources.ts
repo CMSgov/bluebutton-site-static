@@ -9,9 +9,7 @@ function camelize(str: string) {
     .split(/[-_\s]+/)
     .map(
       (word, index) =>
-        `${index === 0
-          ? word.charAt(0).toLowerCase()
-          : word.charAt(0).toUpperCase()}${word.slice(1)}`,
+        `${index === 0 ? word.charAt(0).toLowerCase() : word.charAt(0).toUpperCase()}${word.slice(1)}`,
     )
     .join('')
 }
@@ -22,9 +20,7 @@ const csvSchema = z.array(z.object({
   'sourceSystem': z.string().nullable().optional().transform(v => v || null),
   'fieldName': z.string().optional().transform(v => v || ''),
   'sourceCopybookFieldLabel': z.string().optional().transform(val => val || null),
-  'copybookDataDictionaryName(ifDifferent)': z.string().optional().transform(val => val && regex.test(val)
-    ? val
-    : null),
+  'copybookDataDictionaryName(ifDifferent)': z.string().optional().transform(val => val && regex.test(val) ? val : null),
   'sourceSystemDefinition': z.string().nullable().optional().transform(v => v || null),
   'versionAdded': z.coerce.string().transform(val => Number(val) || null),
 }))

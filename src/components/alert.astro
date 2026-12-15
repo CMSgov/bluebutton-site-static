@@ -69,11 +69,13 @@ const itemId = role === 'region' ? uniqueId : undefined
   aria-labelledby={itemId}
 >
   <div class="usa-alert__body">
-    {heading && size !== 'slim' ? (
-      <Element class="usa-alert__heading text-bold" id={itemId}>
-        {heading}
-      </Element>
-    ) : null}
+    {
+      heading && size !== 'slim' ? (
+        <Element class="usa-alert__heading text-bold" id={itemId}>
+          {heading}
+        </Element>
+      ) : null
+    }
     <div class="usa-alert__text">
       <slot />
     </div>
