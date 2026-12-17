@@ -54,7 +54,7 @@
     "prettier": "^3.10.1",
     "prettier-plugin-fhirpath": "^0.0.1-alpha-2",
     "tsm": "^2.3.0",
-    "typescript": "^5.9.3"
+    "typescript": "^6.0.3"
   },
   "overrides": {
     "undici": "^8.14.1",

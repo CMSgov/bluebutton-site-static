@@ -114,7 +114,7 @@ This is where Astro looks to create all the pages on the site. Pages can be `.as
 
 ### `./src/utils`
 
-Various reusable functions that we use throught the site.
+Various reusable functions that we use throughout the site.
 
 ### `./src/content.config.ts`
 
@@ -148,7 +148,7 @@ Any resource that is defined as `.mdx` or `.json` will automatically be processe
 
 ## Deployment
 
-For information about deploying to the static site, please referernce the following document in confluence: [HOW-TO Static Site Updates](https://confluence.cms.gov/x/84P0Fw).
+For information about deploying to the static site, please reference the following document in confluence: [HOW-TO Static Site Updates](https://confluence.cms.gov/x/84P0Fw).
 
 ## Branching Model
 
