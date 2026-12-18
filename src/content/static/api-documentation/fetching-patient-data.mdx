@@ -147,7 +147,7 @@ Patient.identifier
 
 ## Working with references
 
-A FHIR reference connects one resource to another resource or to data outside it, such as an EOB pointing to its patient or its provider. The Blue Button API uses two kinds: [literal references](https://www.hl7.org/fhir/R4/references.html#literal), which give the location of the target as a URL, and [logical references](https://www.hl7.org/fhir/R4/references.html#logical), which identify the target by an identifier used outside FHIR, such as a provider's National Provider Identifier (NPI), instead of a URL. The API also uses references to contained resources, described below.
+A FHIR reference connects one resource to another, such as an EOB pointing to its patient or its provider. The Blue Button API uses two kinds: [literal references](https://www.hl7.org/fhir/R4/references.html#literal), which give the location of the target as a URL, and [logical references](https://www.hl7.org/fhir/R4/references.html#logical), which identify the target by an identifier used outside FHIR, such as a provider's National Provider Identifier (NPI), instead of a URL. The API also uses [contained resources](https://www.hl7.org/fhir/R4/references.html#contained), a kind of literal reference to a resource inside the same resource, described below.
 
 ### Literal references
 
