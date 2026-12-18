@@ -84,7 +84,7 @@ In FHIR, the `Resource.id` element (the resource ID) and the `identifier` attrib
 
 In FHIR, the identifier attribute is a list element that could supply multiple identifiers. Use [discriminators](https://www.hl7.org/fhir/R4/profiling.html#discriminator) to distinguish between the entries and select the desired identifier.
 
-For example, discriminators can select the current MBI from a Patient resource. (CMS sometimes issues enrollees new or replacement MBIs in situations such as identity theft.) In the Patient resource snippet below, the list includes two identifiers. Use the following discriminators to select the current MBI:
+For example, discriminators can select the current MBI from a Patient resource (CMS sometimes issues enrollees new or replacement MBIs in situations such as identity theft). In the Patient resource snippet below, the list includes two identifiers. Use the following discriminators to select the current MBI:
 
 * `identifier.system` = `http://hl7.org/fhir/sid/us-mbi` (ensures that the entry is an MBI)  
 * `identifier.type.coding[n].extension.valueCoding.code` = `current`
