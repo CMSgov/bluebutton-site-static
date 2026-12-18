@@ -81,7 +81,7 @@ The FHIR ID in a request must match the enrollee who authorized the application.
 
 In FHIR, the difference between the `Resource.id` (resource ID) and identifier attributes within a resource can be confusing.
 
-* **Resource ID:** In the Blue Button API, the resource ID is an internal identifier from the source database, IDR. The resource ID is a system-level resource that sits outside the resource. Blue Button guarantees that the Resource ID is unique to a particular resource and always a single value.  
+* **Resource ID:** In the Blue Button API, the resource ID is an internal identifier from the source database, IDR. It labels the resource within the system, appearing in the resource's `id` element and in read URLs such as `/Patient/-9985028219431`, and has no business meaning outside Blue Button. Blue Button guarantees that the Resource ID is unique to a particular resource and always a single value.  
 * **Identifier:** The identifier attribute typically provides business identifiers (or externally recognized identifiers). In the Blue Button API, the `Patient.identifier` attribute provides the [Medicare Beneficiary ID (MBI)](https://www.cms.gov/medicare/new-medicare-card). The MBI is the number on an enrollee's Medicare card.
 
 In FHIR, the identifier attribute is a list element that could supply multiple identifiers. Use [discriminators](https://www.hl7.org/fhir/R4/profiling.html#discriminator) to distinguish between the entries and select the desired identifier.
