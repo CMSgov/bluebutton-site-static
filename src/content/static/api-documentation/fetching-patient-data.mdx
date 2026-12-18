@@ -381,7 +381,7 @@ Linking item example:
 
 ## Navigating through a bundle 
 
-Blue Button paginates FHIR search results by default, with 10 records per call. The `_count` parameter in the request overrides the default of 10. The maximum number of records per call is 50\.
+Blue Button paginates FHIR search results, so each Bundle holds one page of records: 10 by default. The `_count` parameter in the request overrides the default of 10, up to a maximum of 50 records in a single Bundle. An enrollee can have more than 50 records in total. To retrieve them all, follow the pagination links, as described below.
 
 To navigate forward and backward through the bundle, use the URLs provided in `Bundle.link`, as described in the table below. For instance, to get the next X records, use the URL provided in `Bundle.link` where `relation` = `next`. In these descriptions, X is the page size.
 
