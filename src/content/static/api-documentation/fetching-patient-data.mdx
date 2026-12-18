@@ -6,7 +6,7 @@ sortOrder: 5.1
 ---
 ## Scope of Access
 
-Applications receive permission to access Medicare enrollee data on a per-user basis. The Integrated Data Repository (IDR) updates enrollee claims data nearly daily. Access starts when each enrollee approves it through the Blue Button API's authorization flow. 
+Applications receive permission to access Medicare enrollee data on a per-user basis. Blue Button updates enrollee data from weekly to six times a week, depending on the resource and claim type. For the schedule for each resource, refer to [Data freshness](/data/#data-freshness) on the Data overview page. Access starts when each enrollee approves it through the Blue Button API's authorization flow. 
 
 ## Duration of Access
 
@@ -79,7 +79,7 @@ Read operations with an ID (`/Patient/-9985028219431`) return a single resource 
 
 In FHIR, the `Resource.id` element (the resource ID) and the `identifier` attribute are easy to confuse.
 
-* **Resource ID:** In the Blue Button API, the resource ID is an internal identifier from the source database, IDR. It labels the resource within the system, appearing in the resource's `id` element and in read URLs such as `/Patient/-9985028219431`, and carries no meaning outside Blue Button. Blue Button guarantees that the Resource ID is unique to a particular resource and always a single value.  
+* **Resource ID:** In the Blue Button API, the resource ID is an internal identifier from Blue Button's source database. It labels the resource within the system, appearing in the resource's `id` element and in read URLs such as `/Patient/-9985028219431`, and carries no meaning outside Blue Button. Blue Button guarantees that the Resource ID is unique to a particular resource and always a single value.  
 * **Identifier:** The identifier attribute typically provides identifiers used outside FHIR. In the Blue Button API, the `Patient.identifier` attribute provides the [Medicare Beneficiary ID (MBI)](https://www.cms.gov/medicare/new-medicare-card). The MBI is the number on an enrollee's Medicare card.
 
 In FHIR, the identifier attribute is a list element that could supply multiple identifiers. Use [discriminators](https://www.hl7.org/fhir/R4/profiling.html#discriminator) to distinguish between the entries and select the desired identifier.
