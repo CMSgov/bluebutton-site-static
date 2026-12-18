@@ -420,86 +420,105 @@ Bundle navigation example:
 }
 ```
 
-## Working with partially adjudicated claims 
+## Filtering claims by metadata
 
-Partially adjudicated claims (non-Final Action claims) show a claim's progress through the adjudication process. CARIN Blue Button 2.1.0 profiles, the format the Blue Button API uses, represent partially adjudicated claims using the `ExplanationOfBenefit` resource.
-
-Blue Button exposes three search parameters for filtering metadata: `_source`, `_tag` and `_security`.
-
-The metadata field, `source`, identifies the CMS system from which the information originated:
-
-* `NCH` = National Claims History (All adjudicated claims for Parts A + B)
-* `FISS` = Fiscal Intermediary Shared System (Partially Adjudicated Institutional Claims)  
-* `MCS` = Multi-Carrier System (Partially Adjudicated Professional Claims)  
-* `VMS` = Viable Information Processing Systems (ViPS) Medicare Shared System (Partially Adjudicated DME claims)  
-* `DDPS` = Drug Data Processing System (All Part D claims)  
-* `MAP` = Medicare Adjudication Portal (some professional claims)
+Every `ExplanationOfBenefit` carries metadata that describes where the claim came from and how it is labeled. v3 exposes three search parameters for filtering on that metadata: `_source`, `_tag` and `_security`. They work on all v3 claims data, not only partially adjudicated claims. By default, Blue Button returns all claims without any filtering.
 
 ### _source
 
-Filtering by `source` filters on the `Meta.source key`. Blue Button supports both AND and OR operations. (Filtering by AND is useless, however.)
-
-The sources to filter on, and their constituent data, are below.
+`_source` filters on the `Meta.source` key, which identifies the CMS system the claim came from. Blue Button supports both AND and OR operations. (Filtering by AND is useless, however: no claim has more than one source.)
 
 | Meta.source | What it returns |
 | :---- | :---- |
-| `NCH` | National Claims History (All claims for Parts A + B) |
-| `FISS` | Institutional claims from Shared Systems |
-| `MCS` | Carrier claims from Shared Systems |
-| `VMS` | DME claims from Shared Systems |
-| `DDPS` | Part D Data from DDPS |
-| `MAP` (Not yet implemented) | \[some\] Carrier claims from Shared Systems.  |
-| `CWF` (Not yet implemented) | Prior Authorization data  |
+| `NCH` | Fully adjudicated Part A and B claims from the National Claims History |
+| `FISS` | Institutional claims from the Fiscal Intermediary Shared System (Shared Systems) |
+| `MCS` | Professional (carrier) claims from the Multi-Carrier System (Shared Systems) |
+| `VMS` | DME claims from the Viable Information Processing Systems (ViPS) Medicare Shared System (Shared Systems) |
+| `DDPS` | Part D claims from the Drug Data Processing System |
+| `MAP` (Not yet implemented) | Some professional claims from the Medicare Adjudication Portal |
+| `CWF` (Not yet implemented) | Prior authorization data |
 
 ### _tag
 
-Blue Button supports two tags, `System-Type` and `Final-Action`. Send each in token format (e.g., `system|code`). Blue Button supports both `AND` and `OR` operations. 
+Blue Button supports two tag systems, System-Type and Final-Action. Send each in token format (e.g., `system|code`). Blue Button supports both AND and OR operations.
 
-| tag | What it returns |
+| Tag | What it returns |
 | :---- | :---- |
-| `https://bluebutton.cms.gov/fhir/CodeSystem/System-Type\|SharedSystem` | Parts A and B claims from the Shared Systems (FISS, MCS, VMS, MAP, CWF) |
-| `https://bluebutton.cms.gov/fhir/CodeSystem/System-Type\|NationalClaimsHistory` | Parts A and B claims from the National Claims History |
+| `https://bluebutton.cms.gov/fhir/CodeSystem/System-Type\|SharedSystem` | Part A and B claims from the Shared Systems (FISS, MCS, VMS, MAP, CWF) |
+| `https://bluebutton.cms.gov/fhir/CodeSystem/System-Type\|NationalClaimsHistory` | Part A and B claims from the National Claims History |
 | `https://bluebutton.cms.gov/fhir/CodeSystem/System-Type\|DDPS` | Part D claims |
 | `https://bluebutton.cms.gov/fhir/CodeSystem/Final-Action\|FinalAction` | Claims with Final Action status. (Note: While this tag exists, Blue Button does not recommend it for filtering claims by processing status. Use `ExplanationOfBenefit.outcome` instead.) |
 | `https://bluebutton.cms.gov/fhir/CodeSystem/Final-Action\|NotFinalAction` | Claims **without** Final Action status. (Note: While this tag exists, Blue Button does not recommend it for filtering claims by processing status. Use `ExplanationOfBenefit.outcome` instead.) |
 
+The System-Type tags are a shorthand for groups of sources. For example, `SharedSystem` covers `FISS`, `MCS` and `VMS`.
+
 ### _security
 
-`_security` targets sensitive substance use claims data. v3 populates a `Meta.security` token on data that is “sensitive” on the basis of the [ACO-OS sensitive data list](https://www.cms.gov/files/document/cclf-information-packet.pdf) (Appendix A).
+`_security` targets sensitive substance use claims data. It is independent of a claim's source and processing status, so it applies to partially adjudicated and fully adjudicated claims alike. v3 populates a `Meta.security` token on data that is "sensitive" on the basis of the [ACO-OS sensitive data list](https://www.cms.gov/files/document/cclf-information-packet.pdf) (Appendix A).
 
 | _security query | What it returns |
 | :---- | :---- |
-| `security:not=42CFRPart2` | Returns only claims without a `Meta.security` element of 42CFRPart2 |
-| `security=42CFRPart2` | Returns only claims with a `Meta.security` element of 42CFRPart2 |
+| `_security:not=42CFRPart2` | Only claims without a `Meta.security` element of 42CFRPart2 |
+| `_security=42CFRPart2` | Only claims with a `Meta.security` element of 42CFRPart2 |
 
-By default, Blue Button returns all claims without any filtering.
+## Working with partially adjudicated claims
 
+Medicare takes weeks to fully process (adjudicate) a claim. Partially adjudicated claims (PAC) are claims that a provider has submitted but that are still moving through that process. Blue Button v3 returns them within days of submission, so an application can show an enrollee recent care, such as a hospital discharge, well before the claim is final.
 
+PAC data uses the same `ExplanationOfBenefit` resource as every other claim, profiled to CARIN Blue Button 2.1.0. It differs from fully adjudicated claims in four ways:
 
-### How to use Shared Systems data
+* **Source:** PAC claims come from the Shared Systems (FISS, MCS and VMS). Fully adjudicated claims come from the National Claims History (NCH).
+* **Status:** PAC claims can have `ExplanationOfBenefit.outcome` = `partial`. Fully adjudicated claims always have `outcome` = `complete`.
+* **Changes:** A PAC claim updates in place as it is adjusted or finalized.
+* **Completeness:** PAC claims can have missing or invalid values (see [Disclaimers for non-Final Action claims](#disclaimers-for-non-final-action-claims)).
 
-By default, Blue Button returns Part A, B, and D data from both Shared Systems and the National Claims History (NCH). Use the metadata filters described above to change this behavior.
+PAC data exists only for Part A and B claims. Part D claims come from DDPS and are available only once fully adjudicated, so do not build logic that expects a partial Part D claim.
 
-#### Filtering data using source and tag
+### How a claim moves through processing
 
-Filter data by a claim's source system using either the `_source` or `_tag` parameter. 
+1. A provider submits a claim to Medicare.
+2. A Shared System (FISS, MCS or VMS) picks up the claim. It becomes available in Blue Button tagged `SharedSystem`, with `outcome` = `partial` or `complete` depending on its processing status.
+3. As the claim is adjusted or finalized, the Shared Systems record updates in place. The same claim changes over time.
+4. Once the claim is fully adjudicated, it also appears in the National Claims History, tagged `NationalClaimsHistory`.
 
-| _source | What it returns |
+### Retrieve partially adjudicated claims
+
+By default, Blue Button returns claims from both the Shared Systems and the National Claims History, so PAC claims are already in an unfiltered `ExplanationOfBenefit` response. To retrieve only claims from the Shared Systems, filter on the source system with `_tag` or `_source` (see [Filtering claims by metadata](#filtering-claims-by-metadata)):
+
+```
+GET /v3/fhir/ExplanationOfBenefit?_tag=https://bluebutton.cms.gov/fhir/CodeSystem/System-Type|SharedSystem
+GET /v3/fhir/ExplanationOfBenefit?_source=FISS,MCS,VMS
+```
+
+Filtering by source system returns claims in every processing stage, including claims that are already complete. To use only claims that are still processing, check each claim's `outcome` as described below.
+
+If an app syncs incrementally with `_lastUpdated`, pass `_source` or `_tag` with it. Refer to [Handling pagination](/api-documentation/handling-pagination/) for details.
+
+### Tell whether a claim is still processing
+
+Every claim has an `ExplanationOfBenefit.outcome` element that records its processing status:
+
+| outcome | Meaning |
 | :---- | :---- |
-| `NCH` | Claims for Part A and B from the National Claims History |
-| `VMS` | Claims for Part B from VMS |
-| `FISS` | Claims for Part A and B from FISS |
-| `MCS` | Claims for Part B from MCS |
-| `MAP` | Claims for Part B (for now) from MAP |
-| `DDPS` | Part D claims from DDPS |
+| `partial` | Partially adjudicated: the claim is still processing |
+| `complete` | Fully adjudicated: processing is complete |
+| `queued` | Received but not yet processed (rare) |
+| `error` | An error occurred in processing (mapped, but should not appear in practice) |
 
-Alternatively, filter with the `_tag` parameter:
+`outcome` is also a search parameter, and it combines with other parameters:
 
-| _tag (include the code system) | What it returns |
-| :---- | :---- |
-| `NationalClaimsHistory` | Claims for Part A and B from the National Claims History |
-| `SharedSystem` | Claims for Part A and B from VMS, FISS, MCS, and MAP |
-| `DDPS` | Part D claims from DDPS  |
+```
+GET /v3/fhir/ExplanationOfBenefit?outcome=complete,partial
+GET /v3/fhir/ExplanationOfBenefit?_tag=https://bluebutton.cms.gov/fhir/CodeSystem/System-Type|SharedSystem&outcome=partial
+```
+
+Do not search with `outcome=partial` alone. NCH claims load only weekly, so a claim can finish processing in the Shared Systems before its final version appears in the National Claims History. Filtering on `partial` by itself can miss claims.
+
+Do not rely on the `Final-Action` tag to determine processing status. Final Action does not always match the processing stage of a claim.
+
+### Handle claims that change
+
+Blue Button returns only the latest version of a claim from each source, so older, superseded versions of an in-progress claim do not appear. Blue Button does not deduplicate across sources. After a claim is fully adjudicated, an application can receive two `ExplanationOfBenefit` resources for it: one from the Shared Systems and one from the National Claims History. To match them, compare the claim control number in `ExplanationOfBenefit.identifier`. For details, refer to [Deduplicating claims and identifying duplicates](/api-documentation/v3-migration-guide/#deduplicating-claims-and-identifying-duplicates) in the v3 migration guide.
 
 ### Disclaimers for non-Final Action claims
 
