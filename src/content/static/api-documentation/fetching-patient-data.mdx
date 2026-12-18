@@ -435,13 +435,13 @@ The metadata field, `source`, identifies the CMS system from which the informati
 * `DDPS` = Drug Data Processing System (All Part D claims)  
 * `MAP` = Medicare Adjudication Portal (some professional claims)
 
-### `_source`
+### _source
 
 Filtering by `source` filters on the `Meta.source key`. Blue Button supports both AND and OR operations. (Filtering by AND is useless, however.)
 
 The sources to filter on, and their constituent data, are below.
 
-| `Meta.source` | What it returns |
+| Meta.source | What it returns |
 | :---- | :---- |
 | `NCH` | National Claims History (All claims for Parts A + B) |
 | `FISS` | Institutional claims from Shared Systems |
@@ -451,7 +451,7 @@ The sources to filter on, and their constituent data, are below.
 | `MAP` (Not yet implemented) | \[some\] Carrier claims from Shared Systems.  |
 | `CWF` (Not yet implemented) | Prior Authorization data  |
 
-### `_tag`
+### _tag
 
 Blue Button supports two tags, `System-Type` and `Final-Action`. Send each in token format (e.g., `system|code`). Blue Button supports both `AND` and `OR` operations. 
 
@@ -463,11 +463,11 @@ Blue Button supports two tags, `System-Type` and `Final-Action`. Send each in to
 | `https://bluebutton.cms.gov/fhir/CodeSystem/Final-Action\|FinalAction` | Claims with Final Action status. (Note: While this tag exists, Blue Button does not recommend it for filtering claims by processing status. Use `ExplanationOfBenefit.outcome` instead.) |
 | `https://bluebutton.cms.gov/fhir/CodeSystem/Final-Action\|NotFinalAction` | Claims **without** Final Action status. (Note: While this tag exists, Blue Button does not recommend it for filtering claims by processing status. Use `ExplanationOfBenefit.outcome` instead.) |
 
-### `_security`
+### _security
 
 `_security` targets sensitive substance use claims data. v3 populates a `Meta.security` token on data that is “sensitive” on the basis of the [ACO-OS sensitive data list](https://www.cms.gov/files/document/cclf-information-packet.pdf) (Appendix A).
 
-| `_security` query | What it returns |
+| _security query | What it returns |
 | :---- | :---- |
 | `security:not=42CFRPart2` | Returns only claims without a `Meta.security` element of 42CFRPart2 |
 | `security=42CFRPart2` | Returns only claims with a `Meta.security` element of 42CFRPart2 |
@@ -484,7 +484,7 @@ By default, Blue Button returns Part A, B, and D data from both Shared Systems a
 
 Filter data by a claim's source system using either the `_source` or `_tag` parameter. 
 
-| `_source` | What it returns |
+| _source | What it returns |
 | :---- | :---- |
 | `NCH` | Claims for Part A and B from the National Claims History |
 | `VMS` | Claims for Part B from VMS |
@@ -495,7 +495,7 @@ Filter data by a claim's source system using either the `_source` or `_tag` para
 
 Alternatively, filter with the `_tag` parameter:
 
-| `_tag` (include the code system) | What it returns |
+| _tag (include the code system) | What it returns |
 | :---- | :---- |
 | `NationalClaimsHistory` | Claims for Part A and B from the National Claims History |
 | `SharedSystem` | Claims for Part A and B from VMS, FISS, MCS, and MAP |
