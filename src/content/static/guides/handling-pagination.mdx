@@ -5,7 +5,7 @@ seo:
 sortOrder: 5
 ---
   
-A single patient can have hundreds of claims. Blue Button paginates search results: 10 per page by default, 50 max. Here's how to work through them.
+A single patient can have hundreds of claims. Blue Button paginates search results into Bundles of 10 records by default, with a maximum of 50 records in a single Bundle. Retrieving all of a patient's records takes multiple requests, one per page. This page explains how.
 
 ## How pagination works 
 
@@ -63,11 +63,11 @@ curl "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?_count=50"
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 
-| Parameter | Default | Maximum |
+| Parameter | Default | Maximum per Bundle |
 | :---- | :---- | :---- |
 | `_count` | 10 | 50 |
 
-Larger pages mean fewer requests but bigger responses. If you're pulling all claims for a patient, `_count=50` reduces round trips.
+Larger pages mean fewer requests but bigger responses. When retrieving all of a patient's claims, `_count=50` reduces round trips.
 
 ## Build a complete dataset 
 
