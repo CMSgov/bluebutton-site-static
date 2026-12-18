@@ -73,8 +73,6 @@ Read operations with an ID (`/Patient/-9985028219431`) return a single resource 
 
 <Alert size="slim">**Note:** An application can access data only for the enrollee who authorized it. The FHIR ID in a request must match that enrollee. A request with an unauthorized FHIR ID returns an error, not another enrollee's records.</Alert>
 
-<Alert size="slim" variant="success">**Tip:** ExplanationOfBenefit (EOB) bundles can be large: some enrollees have hundreds of claims. [Handling pagination](/api-documentation/handling-pagination/) explains how to retrieve all pages.</Alert>
-
 ## Working with identifiers 
 
 In FHIR, the `Resource.id` element (the resource ID) and the `identifier` attribute are easy to confuse.
@@ -451,7 +449,7 @@ GET /v3/fhir/ExplanationOfBenefit?_source=FISS,MCS,VMS
 
 Filtering by source system returns claims in every processing stage, including claims that are already complete. To use only claims that are still processing, check each claim's `outcome` as described below.
 
-If an app syncs incrementally with `_lastUpdated`, pass `_source` or `_tag` with it. Refer to [Handling pagination](/api-documentation/handling-pagination/) for details.
+If an app syncs incrementally with `_lastUpdated`, pass `_source` or `_tag` with it. Otherwise, Blue Button applies `_source=NCH`, and the sync misses every update to partially adjudicated claims.
 
 ### Tell whether a claim is still processing
 
