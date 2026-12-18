@@ -424,11 +424,6 @@ Bundle navigation example:
 
 Partially adjudicated claims (non-Final Action claims) show a claim's progress through the adjudication process. CARIN Blue Button 2.1.0 profiles, the format the Blue Button API uses, represent partially adjudicated claims using the `ExplanationOfBenefit` resource.
 
-Disclaimers for non-Final Action claims:
-
-* Claims with outcome = partial **may contain nonsensical values in coded elements**, such as invalid CPT/HCPCS codes and invalid diagnosis codes, due to their non-finalized nature. This is more likely in claims with a claim type code of 1XXX. Use `ExplanationOfBenefit.outcome` to determine the processing stage of a claim.  
-* **Not all fields are available in non-Final Action claims**. Most of these relate to benefit balance information that isn't available until a claim finishes adjudication. Ongoing work is improving parity between data from the Shared Systems and the National Claims History. 
-
 Blue Button exposes three search parameters for filtering metadata: `_source`, `_tag` and `_security`.
 
 The metadata field, `source`, identifies the CMS system from which the information originated:
@@ -505,6 +500,11 @@ Alternatively, filter with the `_tag` parameter:
 | `NationalClaimsHistory` | Claims for Part A and B from the National Claims History |
 | `SharedSystem` | Claims for Part A and B from VMS, FISS, MCS, and MAP |
 | `DDPS` | Part D claims from DDPS  |
+
+### Disclaimers for non-Final Action claims
+
+* Claims with outcome = partial **may contain nonsensical values in coded elements**, such as invalid CPT/HCPCS codes and invalid diagnosis codes, due to their non-finalized nature. This is more likely in claims with a claim type code of 1XXX. Use `ExplanationOfBenefit.outcome` to determine the processing stage of a claim.  
+* **Not all fields are available in non-Final Action claims**. Most of these relate to benefit balance information that isn't available until a claim finishes adjudication. Ongoing work is improving parity between data from the Shared Systems and the National Claims History. 
 
 ## Working with digital insurance card data 
 
