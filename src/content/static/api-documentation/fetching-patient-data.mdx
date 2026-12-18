@@ -39,7 +39,7 @@ For the full list of endpoints and parameters, refer to the [Swagger docs](https
 
 ## Read the response
 
-Search operations (`/Patient`, `/ExplanationOfBenefit`) return a FHIR Bundle. A Bundle is a container that holds a list of matching resources.
+Search operations such as `/Patient`, `/ExplanationOfBenefit`, and `/ExplanationOfBenefit?patient=123` return a [FHIR Bundle](https://www.hl7.org/fhir/R4/bundle.html). A Bundle is a container that holds a list of matching resources.
 
 ```json
 {
@@ -66,7 +66,7 @@ Search operations (`/Patient`, `/ExplanationOfBenefit`) return a FHIR Bundle. A 
 Use the following fields to work with the response:
 
 * `total`: the number of resources that match the query.  
-* `entry`: the list of matching resources. Blue Button paginates results; the default page size is 10 resources.  
+* `entry`: the list of matching resources. Loop through this list to retrieve each resource. Blue Button paginates results; the default page size is 10 resources.  
 * `entry[].resource`: each matching resource, in full
 
 Read operations with an ID (`/Patient/-9985028219431`) return a single resource directly, not wrapped in a Bundle.
@@ -373,38 +373,6 @@ Linking item example:
             // ...
           }
         ]
-      }
-    }
-  ]
-}
-```
-
-## Understanding the payload 
-
-Blue Button API search operations such as `/Patient`, `/ExplanationOfBenefit`, and `/ExplanationOfBenefit?patient=123`, return data in [FHIR Bundles](https://www.hl7.org/fhir/R4/bundle.html). Loop through the `Bundle.entry` list attribute to retrieve each resource.
-
-FHIR Bundle example:
-
-```json
-{
-  "resourceType": "Bundle",
-  "id": "123",
-  // ...
-  "type": "searchset",
-  "total": 99,
-  "entry": [
-    {
-      "resource": {
-        "resourceType": "ExplanationOfBenefit",
-        "id": "carrier--123"
-        // ...
-      }
-    },
-    {
-      "resource": {
-        "resourceType": "ExplanationOfBenefit",
-        "id": "carrier--456"
-        // ...
       }
     }
   ]
