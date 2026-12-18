@@ -65,28 +65,26 @@ Search operations (`/Patient`, `/ExplanationOfBenefit`) return a FHIR Bundle. A 
 
 Use the following fields to work with the response:
 
-* `total` the number of resources that match the query.  
-* `entry` the list of matching resources. Blue Button paginates results; the default page size is 10 resources.  
-* `entry[].resource` a complete FHIR resource
+* `total`: the number of resources that match the query.  
+* `entry`: the list of matching resources. Blue Button paginates results; the default page size is 10 resources.  
+* `entry[].resource`: each matching resource, in full
 
-Read operations with an ID (`/Patient`/-9985028219431) return a single resource directly, not wrapped in a Bundle.
+Read operations with an ID (`/Patient/-9985028219431`) return a single resource directly, not wrapped in a Bundle.
 
-<Alert size="slim">**Note:** An application can access data only for the enrollee who authorized it.</Alert>
+<Alert size="slim">**Note:** An application can access data only for the enrollee who authorized it. The FHIR ID in a request must match that enrollee. A request with an unauthorized FHIR ID returns an error, not another enrollee's records.</Alert>
 
-The FHIR ID in a request must match the enrollee who authorized the application. An application cannot substitute another enrollee's FHIR ID to retrieve their data. A request with an unauthorized FHIR ID returns an error, not another enrollee's records. Each enrollee authorizes access only to their own data.
-
-<Alert size="slim" variant="success">**Tip:** EOB bundles can be large: some enrollees have hundreds of claims. See [Handling pagination](/api-documentation/handling-pagination/) for how to retrieve all pages.</Alert>
+<Alert size="slim" variant="success">**Tip:** ExplanationOfBenefit (EOB) bundles can be large: some enrollees have hundreds of claims. See [Handling pagination](/api-documentation/handling-pagination/) for how to retrieve all pages.</Alert>
 
 ## Working with identifiers 
 
-In FHIR, the difference between the `Resource.id` (resource ID) and identifier attributes within a resource can be confusing.
+In FHIR, the `Resource.id` element (the resource ID) and the `identifier` attribute are easy to confuse.
 
 * **Resource ID:** In the Blue Button API, the resource ID is an internal identifier from the source database, IDR. It labels the resource within the system, appearing in the resource's `id` element and in read URLs such as `/Patient/-9985028219431`, and has no business meaning outside Blue Button. Blue Button guarantees that the Resource ID is unique to a particular resource and always a single value.  
 * **Identifier:** The identifier attribute typically provides business identifiers (or externally recognized identifiers). In the Blue Button API, the `Patient.identifier` attribute provides the [Medicare Beneficiary ID (MBI)](https://www.cms.gov/medicare/new-medicare-card). The MBI is the number on an enrollee's Medicare card.
 
 In FHIR, the identifier attribute is a list element that could supply multiple identifiers. Use [discriminators](https://www.hl7.org/fhir/R4/profiling.html#discriminator) to distinguish between the entries and select the desired identifier.
 
-For example, discriminators can pull the current MBI from a Patient resource. (CMS sometimes issues enrollees new or replacement MBIs in situations such as identity theft.) In the Patient resource snippet below, the list includes two identifiers. Use the following discriminators to pull the current MBI:
+For example, discriminators can select the current MBI from a Patient resource. (CMS sometimes issues enrollees new or replacement MBIs in situations such as identity theft.) In the Patient resource snippet below, the list includes two identifiers. Use the following discriminators to select the current MBI:
 
 * `identifier.system` = `http://hl7.org/fhir/sid/us-mbi` (ensures that the entry is an MBI)  
 * `identifier.type.coding[n].extension.valueCoding.code` = `current`
@@ -138,7 +136,7 @@ Patient identifier example:
 }
 ```
 
-Example [FHIRPath expression](https://hl7.org/fhir/R4/fhirpath.html) for pulling the current MBI:
+Example [FHIRPath expression](https://hl7.org/fhir/R4/fhirpath.html) for extracting the current MBI:
 
 ```
 Patient.identifier
@@ -149,7 +147,7 @@ Patient.identifier
 
 ## Working with references
 
-The Blue Button API uses both [literal](https://www.hl7.org/fhir/R4/references.html#literal) and [logical](https://www.hl7.org/fhir/R4/references.html#logical) (FHIR references to refer to other resources/data external to the resource.
+The Blue Button API uses both [literal](https://www.hl7.org/fhir/R4/references.html#literal) and [logical](https://www.hl7.org/fhir/R4/references.html#logical) FHIR references to point to other resources or data outside the resource.
 
 ### Literal references
 
@@ -172,9 +170,9 @@ Literal reference example:
 
 ### Contained resources
 
-The Blue Button API also uses fragments and [contained resources](https://www.hl7.org/fhir/R4/references.html#contained). The Blue Button API embeds a resource without independent existence inside another resource as a contained resource. 
+The Blue Button API also uses [contained resources](https://www.hl7.org/fhir/R4/references.html#contained). A contained resource has no independent existence. It sits inside another resource.
 
-For example, the Organization resource has no endpoint of its own. Instead, the API supplies it as a contained resource within the EOB. In the example EOB resource below, the Organization resource is within the `Eob.contained` attribute, and the `Eob.provider` attribute has a \# reference to `contained.id` (`#provider-org`).  
+For example, the Organization resource has no endpoint of its own. Instead, the API supplies it as a contained resource within the EOB. In the example EOB resource below, the Organization resource is within the `Eob.contained` attribute, and the `Eob.provider` attribute uses the local reference `#provider-org`, which points to `contained.id`.  
 
 Contained resource example:
 
@@ -245,7 +243,7 @@ All Blue Button API resources include extensions. Extensions are like a key-valu
 In the example below, there are two extensions:
 
 * [NCH Near Line Record Identification Code](https://bluebutton.cms.gov/resources/variables/nch_near_line_rec_ident_cd/) provides the value as a `valueCoding` type.  
-* [Carrier or MAC Number](https://bluebutton.cms.gov/resources/variables/carr_num/).
+* [Carrier or MAC Number](https://bluebutton.cms.gov/resources/variables/carr_num/) provides the value as a `valueIdentifier` type.
 
 <Alert size="slim">**Note:** In the Blue Button API, the extension URL points to an underlying valueset rather than the standard FHIR practice of pointing to the [StructureDefinition](https://www.hl7.org/fhir/R4/structuredefinition.html) of the extension. This reflects historical reasons, and Blue Button will revisit it in future versions.</Alert>
 
@@ -283,7 +281,7 @@ The `supportingInfo` attribute is a standard element in the FHIR EOB resource. L
 
 The Blue Button API provides claims data in the [ExplanationOfBenefit resource](https://www.hl7.org/fhir/R4/explanationofbenefit.html) for all claim types (e.g., Inpatient, Outpatient, Carrier, DME).
 
-To determine the type of a given claim, inspect the `Eob.type` attribute. `Eob.type` is a `CodeableConcept`, which provides data as a list of codings. The list contains multiple entries.
+To determine the type of a given claim, inspect the `Eob.type` attribute. `Eob.type` is a `CodeableConcept`, which provides data as a list of codings. The list contains multiple entries, each coded in a different codesystem or valueset.
 
 Each entry is a code from a given codesystem or valueset that describes the claim type. For example, the `NCHCLMTYPECD` codesystem uses the code 71 for a carrier claim. The Blue Button API `eob-type` valueset uses a code of `CARRIER` for a carrier claim.
 
@@ -383,9 +381,7 @@ Linking item example:
 
 ## Understanding the payload 
 
-Blue Button API search operations such as  `/Patient`, `/ExplanationOfBenefit`, and `/ExplanationOfBenefit?patient=123`, return data in [FHIR Bundles](https://www.hl7.org/fhir/R4/bundle.html). A FHIR bundle is a container resource that includes a collection of FHIR resources. Loop through the `Bundle.entry` list attribute to retrieve each resource.
-
-Read calls such as `/Patient/123` return a single resource.
+Blue Button API search operations such as `/Patient`, `/ExplanationOfBenefit`, and `/ExplanationOfBenefit?patient=123`, return data in [FHIR Bundles](https://www.hl7.org/fhir/R4/bundle.html). Loop through the `Bundle.entry` list attribute to retrieve each resource.
 
 FHIR Bundle example:
 
@@ -417,16 +413,16 @@ FHIR Bundle example:
 
 ## Navigating through a bundle 
 
-Blue Button paginates FHIR search results by default, with 10 records per call. A count parameter in the request overrides the default of 10. The maximum number of records per call is 50\.
+Blue Button paginates FHIR search results by default, with 10 records per call. The `_count` parameter in the request overrides the default of 10. The maximum number of records per call is 50\.
 
-To navigate forward and backward through the bundle, use the URLs provided in `Bundle.link`, as described in the table below. For instance, to get the next X records, use the URL provided in `Bundle.link` where `relation` = `next`.
+To navigate forward and backward through the bundle, use the URLs provided in `Bundle.link`, as described in the table below. For instance, to get the next X records, use the URL provided in `Bundle.link` where `relation` = `next`. In these descriptions, X is the page size.
 
 
 | Relation | Description |
 | :---- | :---- |
-| `first` | Retrieve the first X records in the resultset |
-| `next` | Retrieve the next X records in the resultset |
-| `previous` | Retrieve the previous X records in the resultset |
+| `first` | Retrieve the first X records in the result set |
+| `next` | Retrieve the next X records in the result set |
+| `previous` | Retrieve the previous X records in the result set |
 
 In the example below, the `Bundle.total` attribute shows that there are 89 records in the results. However, the `Bundle.entry` array contains only the first 10 records.
 
@@ -458,14 +454,14 @@ Bundle navigation example:
 
 ## Working with partially adjudicated claims 
 
-Partially adjudicated claims (non-Final Action claims) show a claim's progress through the adjudication process. CARIN Blue Button 2.1.0 profiles, the format the Blue Button API uses, represent partially adjudicated claims (also called non-Final Action claims) using the `ExplanationOfBenefit` resource.
+Partially adjudicated claims (non-Final Action claims) show a claim's progress through the adjudication process. CARIN Blue Button 2.1.0 profiles, the format the Blue Button API uses, represent partially adjudicated claims using the `ExplanationOfBenefit` resource.
 
 Disclaimers for non-Final Action claims:
 
 * Claims with outcome = partial **may contain nonsensical values in coded elements**, such as invalid CPT/HCPCS codes and invalid diagnosis codes, due to their non-finalized nature. This is more likely in claims with a claim type code of 1XXX. Use `ExplanationOfBenefit.outcome` to determine the processing stage of a claim.  
 * **Not all fields are available in non-Final Action claims**. Most of these relate to benefit balance information that isn't available until a claim finishes adjudication. Ongoing work is improving parity between data from the Shared Systems and the National Claims History. 
 
-Blue Button exposes three search parameters for filtering metadata. 
+Blue Button exposes three search parameters for filtering metadata: `_source`, `_tag` and `_security`.
 
 The metadata field, `source`, identifies the CMS system from which the information originated:
 
@@ -482,7 +478,7 @@ Filtering by `source` filters on the `Meta.source key`. Blue Button supports bot
 
 The sources to filter on, and their constituent data, are below.
 
-| `Meta.source` | Data Explanation |
+| `Meta.source` | What it returns |
 | :---- | :---- |
 | `NCH` | National Claims History (All claims for Parts A + B) |
 | `FISS` | Institutional claims from Shared Systems |
@@ -496,36 +492,36 @@ The sources to filter on, and their constituent data, are below.
 
 Blue Button supports two tags, `System-Type` and `Final-Action`. Send each in token format (e.g., `system|code`). Blue Button supports both `AND` and `OR` operations. 
 
-| tag | What's returned? |
+| tag | What it returns |
 | :---- | :---- |
 | `https://bluebutton.cms.gov/fhir/CodeSystem/System-Type\|SharedSystem` | Parts A and B claims from the Shared Systems (FISS, MCS, VMS, MAP, CWF) |
 | `https://bluebutton.cms.gov/fhir/CodeSystem/System-Type\|NationalClaimsHistory` | Parts A and B claims from the National Claims History |
 | `https://bluebutton.cms.gov/fhir/CodeSystem/System-Type\|DDPS` | Part D claims |
-| `https://bluebutton.cms.gov/fhir/CodeSystem/Final-Action\|FinalAction` | Claims with Final Action status. (Note: While this tag exists, Blue Button does not recommend it for filtering claims by processing status) |
-| `https://bluebutton.cms.gov/fhir/CodeSystem/Final-Action\|NotFinalAction` | Claims **without** Final Action status. (Note: While this tag exists, Blue Button does not recommend it for filtering claims by processing status) |
+| `https://bluebutton.cms.gov/fhir/CodeSystem/Final-Action\|FinalAction` | Claims with Final Action status. (Note: While this tag exists, Blue Button does not recommend it for filtering claims by processing status. Use `ExplanationOfBenefit.outcome` instead.) |
+| `https://bluebutton.cms.gov/fhir/CodeSystem/Final-Action\|NotFinalAction` | Claims **without** Final Action status. (Note: While this tag exists, Blue Button does not recommend it for filtering claims by processing status. Use `ExplanationOfBenefit.outcome` instead.) |
 
 ### `_security`
 
 `_security` targets sensitive substance use claims data. v3 populates a `Meta.security` token on data that is “sensitive” on the basis of the [ACO-OS sensitive data list](https://www.cms.gov/files/document/cclf-information-packet.pdf) (Appendix A).
 
-|`_security` query | What does this do? |
+| `_security` query | What it returns |
 | :---- | :---- |
-| `security:not=42CFRPart2` | Filters out claims that have a `Meta.security` element of 42CFRPart2 |
-| `security=42CFRPart2` | Filters out claims without a `Meta.security` element of 42CFRPart2 |
+| `security:not=42CFRPart2` | Returns only claims without a `Meta.security` element of 42CFRPart2 |
+| `security=42CFRPart2` | Returns only claims with a `Meta.security` element of 42CFRPart2 |
 
-By default, the behavior includes all claims without any filtering.
+By default, Blue Button returns all claims without any filtering.
 
 
 
 ### How to use Shared Systems data
 
-Without any filters, Blue Button returns Part A, B, and D data from both Shared Systems and the National Claims History (NCH) by default. Use the metadata filters described above to change this behavior, set API-specific defaults, etc. 
+By default, Blue Button returns Part A, B, and D data from both Shared Systems and the National Claims History (NCH). Use the metadata filters described above to change this behavior.
 
-#### Filtering Part A / B data using source and tag
+#### Filtering data using source and tag
 
 Filter data by a claim's source system using either the `_source` or `_tag` parameter. 
 
-| `_source` | Data retrieved  |
+| `_source` | What it returns |
 | :---- | :---- |
 | `NCH` | Claims for Part A and B from the National Claims History |
 | `VMS` | Claims for Part B from VMS |
@@ -534,9 +530,9 @@ Filter data by a claim's source system using either the `_source` or `_tag` para
 | `MAP` | Claims for Part B (for now) from MAP |
 | `DDPS` | Part D claims from DDPS |
 
-vs. 
+Alternatively, filter with the `_tag` parameter:
 
-| `_tag` (don't forget system) | Data retrieved  |
+| `_tag` (include the code system) | What it returns |
 | :---- | :---- |
 | `NationalClaimsHistory` | Claims for Part A and B from the National Claims History |
 | `SharedSystem` | Claims for Part A and B from VMS, FISS, MCS, and MAP |
@@ -544,6 +540,6 @@ vs.
 
 ## Working with digital insurance card data 
 
-The endpoint, `/v3/fhir/Patient/{patient}/$generate-insurance-card` allows developers to surface digital proof of Medicare coverage to enrollees, providing details on the types of coverage available. 
+The `/v3/fhir/Patient/{patient}/$generate-insurance-card` endpoint lets developers show enrollees digital proof of Medicare coverage, including the types of coverage available.
 
 This endpoint references the [CARIN Digital Insurance Card Implementation Guide](https://build.fhir.org/ig/HL7/carin-digital-insurance-card/). It returns a bundle that includes `/Patient` and `/Coverage` resources conformant to the [Digital Insurance Guide profile](https://build.fhir.org/ig/HL7/carin-digital-insurance-card/). Examples are available in the [Blue Button Swagger resource](https://sandbox.bluebutton.cms.gov/docs/openapi#/v3/listDigitalInsuranceCard_v3). 
