@@ -470,7 +470,7 @@ PAC data uses the same `ExplanationOfBenefit` resource as every other claim, pro
 * **Source:** PAC claims come from the Shared Systems (FISS, MCS and VMS). Fully adjudicated claims come from the National Claims History (NCH).
 * **Status:** PAC claims can have `ExplanationOfBenefit.outcome` = `partial`. Fully adjudicated claims always have `outcome` = `complete`.
 * **Changes:** A PAC claim updates in place as it is adjusted or finalized.
-* **Completeness:** PAC claims can have missing or invalid values (see [Disclaimers for non-Final Action claims](#disclaimers-for-non-final-action-claims)).
+* **Completeness:** PAC claims can have missing or invalid values (refer to [Disclaimers for non-Final Action claims](#disclaimers-for-non-final-action-claims)).
 
 PAC data exists only for Part A and B claims. Part D claims come from DDPS and are available only once fully adjudicated, so do not build logic that expects a partial Part D claim.
 
@@ -483,7 +483,7 @@ PAC data exists only for Part A and B claims. Part D claims come from DDPS and a
 
 ### Retrieve partially adjudicated claims
 
-By default, Blue Button returns claims from both the Shared Systems and the National Claims History, so PAC claims are already in an unfiltered `ExplanationOfBenefit` response. To retrieve only claims from the Shared Systems, filter on the source system with `_tag` or `_source` (see [Filtering claims by metadata](#filtering-claims-by-metadata)):
+By default, Blue Button returns claims from both the Shared Systems and the National Claims History, so PAC claims are already in an unfiltered `ExplanationOfBenefit` response. To retrieve only claims from the Shared Systems, filter on the source system with `_tag` or `_source` (refer to [Filtering claims by metadata](#filtering-claims-by-metadata)):
 
 ```
 GET /v3/fhir/ExplanationOfBenefit?_tag=https://bluebutton.cms.gov/fhir/CodeSystem/System-Type|SharedSystem
