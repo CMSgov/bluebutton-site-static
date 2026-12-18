@@ -33,9 +33,9 @@ Blue Button has three main FHIR resources. Append each endpoint to the base URL 
 | Sandbox | `https://sandbox.bluebutton.cms.gov/v3/fhir/` |
 | Production | `https://api.bluebutton.cms.gov/v3/fhir/` |
 
-Each request includes the access token in the `Authorization: Bearer` header. For an example request, see the [cURL example in the Quickstart](/quickstart/#curl).
+Each request includes the access token in the `Authorization: Bearer` header. For an example request, refer to the [cURL example in the Quickstart](/quickstart/#curl).
 
-For the full list of endpoints and parameters, see the [Swagger docs](https://sandbox.bluebutton.cms.gov/docs/openapi).
+For the full list of endpoints and parameters, refer to the [Swagger docs](https://sandbox.bluebutton.cms.gov/docs/openapi).
 
 ## Read the response
 
@@ -73,7 +73,7 @@ Read operations with an ID (`/Patient/-9985028219431`) return a single resource 
 
 <Alert size="slim">**Note:** An application can access data only for the enrollee who authorized it. The FHIR ID in a request must match that enrollee. A request with an unauthorized FHIR ID returns an error, not another enrollee's records.</Alert>
 
-<Alert size="slim" variant="success">**Tip:** ExplanationOfBenefit (EOB) bundles can be large: some enrollees have hundreds of claims. See [Handling pagination](/api-documentation/handling-pagination/) for how to retrieve all pages.</Alert>
+<Alert size="slim" variant="success">**Tip:** ExplanationOfBenefit (EOB) bundles can be large: some enrollees have hundreds of claims. [Handling pagination](/api-documentation/handling-pagination/) explains how to retrieve all pages.</Alert>
 
 ## Working with identifiers 
 
@@ -306,7 +306,7 @@ Claim type example:
 }
 ```
 
-For more information about determining claim types, see the following coding system reference links:
+For more information about determining claim types, refer to the following coding system reference links:
 
 * [EOB type](https://bluebutton.cms.gov/resources/codesystem/eob-type/)   
 * [NCH Claim Type Code variable](https://bluebutton.cms.gov/resources/variables/nch_clm_type_cd/)  
@@ -426,7 +426,7 @@ To navigate forward and backward through the bundle, use the URLs provided in `B
 
 In the example below, the `Bundle.total` attribute shows that there are 89 records in the results. However, the `Bundle.entry` array contains only the first 10 records.
 
-For more information on Bundles and FHIR search results, see [FHIR v4.3.0 Bundle](https://hl7.org/fhir/R4B/bundle.html) and [FHIR v4.3.0 Managing Returned Resources](https://www.hl7.org/fhir/R4B/search.html#return) 
+For more information on Bundles and FHIR search results, refer to [FHIR v4.3.0 Bundle](https://hl7.org/fhir/R4B/bundle.html) and [FHIR v4.3.0 Managing Returned Resources](https://www.hl7.org/fhir/R4B/search.html#return) 
 Bundle navigation example:
 
 ```json
