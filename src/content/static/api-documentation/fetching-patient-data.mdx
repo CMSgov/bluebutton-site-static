@@ -79,8 +79,8 @@ Read operations with an ID (`/Patient/-9985028219431`) return a single resource 
 
 In FHIR, the `Resource.id` element (the resource ID) and the `identifier` attribute are easy to confuse.
 
-* **Resource ID:** In the Blue Button API, the resource ID is an internal identifier from the source database, IDR. It labels the resource within the system, appearing in the resource's `id` element and in read URLs such as `/Patient/-9985028219431`, and has no business meaning outside Blue Button. Blue Button guarantees that the Resource ID is unique to a particular resource and always a single value.  
-* **Identifier:** The identifier attribute typically provides business identifiers (or externally recognized identifiers). In the Blue Button API, the `Patient.identifier` attribute provides the [Medicare Beneficiary ID (MBI)](https://www.cms.gov/medicare/new-medicare-card). The MBI is the number on an enrollee's Medicare card.
+* **Resource ID:** In the Blue Button API, the resource ID is an internal identifier from the source database, IDR. It labels the resource within the system, appearing in the resource's `id` element and in read URLs such as `/Patient/-9985028219431`, and carries no meaning outside Blue Button. Blue Button guarantees that the Resource ID is unique to a particular resource and always a single value.  
+* **Identifier:** The identifier attribute typically provides identifiers used outside FHIR. In the Blue Button API, the `Patient.identifier` attribute provides the [Medicare Beneficiary ID (MBI)](https://www.cms.gov/medicare/new-medicare-card). The MBI is the number on an enrollee's Medicare card.
 
 In FHIR, the identifier attribute is a list element that could supply multiple identifiers. Use [discriminators](https://www.hl7.org/fhir/R4/profiling.html#discriminator) to distinguish between the entries and select the desired identifier.
 
@@ -147,7 +147,7 @@ Patient.identifier
 
 ## Working with references
 
-The Blue Button API uses both [literal](https://www.hl7.org/fhir/R4/references.html#literal) and [logical](https://www.hl7.org/fhir/R4/references.html#logical) FHIR references to point to other resources or data outside the resource.
+A FHIR reference connects one resource to another resource or to data outside it, such as an EOB pointing to its patient or its provider. The Blue Button API uses two kinds: [literal references](https://www.hl7.org/fhir/R4/references.html#literal), which give the location of the target as a URL, and [logical references](https://www.hl7.org/fhir/R4/references.html#logical), which identify the target by an identifier used outside FHIR, such as a provider's National Provider Identifier (NPI), instead of a URL. The API also uses references to contained resources, described below.
 
 ### Literal references
 
@@ -205,7 +205,7 @@ Contained resource example:
 
 ### Logical references
 
-[Logical references](https://www.hl7.org/fhir/R4/references.html#logical) usually provide a business identifier rather than a URL to an endpoint or a contained resource.
+[Logical references](https://www.hl7.org/fhir/R4/references.html#logical) usually provide an identifier used outside FHIR, such as an NPI, rather than a URL to an endpoint or a contained resource.
 
 In the example below, the `Eob.careTeam.provider` attribute contains a reference to the [National Provider Identifier (NPI)](https://npiregistry.cms.hhs.gov/) for the practitioner. (Note: The Blue Button API does not support a `/Practitioner` endpoint.)
 
