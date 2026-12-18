@@ -73,7 +73,7 @@ Read operations with an ID (`/Patient`/-9985028219431) return a single resource 
 
 <Alert size="slim">**Note:** An application can access data only for the enrollee who authorized it.</Alert>
 
-*The FHIR ID in a request must match the enrollee who authorized the application. An application cannot substitute another enrollee's FHIR ID to retrieve their data. A request with an unauthorized FHIR ID returns an error, not another enrollee's records. Each enrollee authorizes access only to their own data.*
+The FHIR ID in a request must match the enrollee who authorized the application. An application cannot substitute another enrollee's FHIR ID to retrieve their data. A request with an unauthorized FHIR ID returns an error, not another enrollee's records. Each enrollee authorizes access only to their own data.
 
 <Alert size="slim" variant="success">**Tip:** EOB bundles can be large: some enrollees have hundreds of claims. See [Handling pagination](/api-documentation/handling-pagination/) for how to retrieve all pages.</Alert>
 
