@@ -379,47 +379,6 @@ Linking item example:
 }
 ```
 
-## Navigating through a bundle 
-
-Blue Button paginates FHIR search results, so each Bundle holds one page of records: 10 by default. The `_count` parameter in the request overrides the default of 10, up to a maximum of 50 records in a single Bundle. An enrollee can have more than 50 records in total. To retrieve them all, follow the pagination links, as described below.
-
-To navigate forward and backward through the bundle, use the URLs provided in `Bundle.link`, as described in the table below. For instance, to get the next X records, use the URL provided in `Bundle.link` where `relation` = `next`. In these descriptions, X is the page size.
-
-
-| Relation | Description |
-| :---- | :---- |
-| `first` | Retrieve the first X records in the result set |
-| `next` | Retrieve the next X records in the result set |
-| `previous` | Retrieve the previous X records in the result set |
-
-In the example below, the `Bundle.total` attribute shows that there are 89 records in the results. However, the `Bundle.entry` array contains only the first 10 records.
-
-For more information on Bundles and FHIR search results, refer to [FHIR v4.3.0 Bundle](https://hl7.org/fhir/R4B/bundle.html) and [FHIR v4.3.0 Managing Returned Resources](https://www.hl7.org/fhir/R4B/search.html#return) 
-Bundle navigation example:
-
-```json
-{
-  "resourceType": "Bundle",
-  "id": "5e5844c4-d3e2-44ca-8c87-77efccc5d60d",
-  // ...
-  "total": 89,
-  "link": [
-    {
-      "relation": "first",
-      "url": "{host}/v3/fhir/ExplanationOfBenefit?startIndex=0&_count=10&patient=..."
-    },
-    {
-      "relation": "next",
-      "url": "{host}/v3/fhir/ExplanationOfBenefit?startIndex=10&_count=10&patient=..."
-    },
-        {
-      "relation": "self",
-      "url": "{host}/v3/fhir/ExplanationOfBenefit?&startIndex=..."
-    }
-  ],
-}
-```
-
 ## Filtering claims by metadata
 
 Every `ExplanationOfBenefit` carries metadata that describes where the claim came from and how it is labeled. v3 exposes three search parameters for filtering on that metadata: `_source`, `_tag` and `_security`. By default, Blue Button returns all claims without any filtering.
