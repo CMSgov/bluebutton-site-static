@@ -8,7 +8,7 @@ This page gives an overview of the data the Blue Button API provides: which clai
 
 ## What data Blue Button retrieves
 
-The Blue Button API retrieves data from the CMS [Integrated Data Repository](https://www.cms.gov/about-cms/information-systems/idr) (IDR), which contains Medicare Part A, B, and D claims data going back to 2014 as well as v3 data subsets such as Partially adjudicated claims and Substance Abuse and Mental Health Services Administration claims data\. In addition to Parts A, B, and D claims data, v3 adds new data subsets:
+The Blue Button API retrieves data from the CMS [Integrated Data Repository](https://www.cms.gov/about-cms/information-systems/idr) (IDR), which contains Medicare Part A, B, and D claims data going back to 2014 as well as v3 data subsets such as partially adjudicated claims. In addition to Parts A, B, and D claims data, v3 adds new data subsets:
 
 
 | Data type | Definition |
@@ -17,7 +17,7 @@ The Blue Button API retrieves data from the CMS [Integrated Data Repository](htt
 | **Medicare Part B claims data** | Doctors' services, outpatient care, preventive services, and durable medical equipment (DME) |
 | **Medicare Part D claims data** | Prescription drugs prescribed by healthcare providers |
 | **Partially adjudicated claims data** | Claims that aren't fully processed or approved yet. |
-| **Substance Abuse and Mental Health Services Administration claims data** | Claims data related to substance use disorder and mental health treatment. They are identified by a defined set of diagnosis, procedure, and DRG codes |
+| **Substance use disorder claims data** | Claims data related to substance use disorder and mental health treatment. They are identified by a defined set of diagnosis, procedure, and DRG codes. This data was not tagged before v3. v3 tags it, so applications can identify it and exclude it. |
 
 <Alert size="slim">**Note:** Note: The Blue Button API does not provide Medicare Part C (Medicare Advantage) claims. However, if a Medicare Advantage enrollee has a Part D plan, the API includes those claims.</Alert>
 
