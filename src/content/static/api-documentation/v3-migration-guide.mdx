@@ -12,7 +12,7 @@ In the Blue Button API Version 3 (v3), the following improvements have been made
 * Improved claims data timeliness
 * Availability of partially adjudicated claims
 * Additional Part D information
-* Improved FHIR conformance to [C4BB 2.1.0](https://build.fhir.org/ig/HL7/carin-bb/)
+* Improved FHIR conformance to [C4BB](https://build.fhir.org/ig/HL7/carin-bb/)
 * Addition of `StructureDefinition` and `CodeSystem` resources
 * Verified FHIR Path for each data element
 
@@ -123,7 +123,7 @@ v3 introduces a dynamic consent screen that represents a significant departure f
 
 The consent screen text has also been updated to be more user-friendly, and enrollees can expand each section to learn more about the specific data being shared before granting consent.
 
-If a user does not click "Share," then the information will not be shared with the application.
+If a user does not click "Connect," then the information will not be shared with the application.
 
 Additionally, in v3, patients can opt in to share substance use information for applications requesting `ExplanationOfBenefit` FHIR resources. The default, however, will be set to not share.
 
@@ -135,7 +135,7 @@ Additionally, in v3, patients can opt in to share substance use information for 
 
 In v3, a new endpoint, `/v3/fhir/Patient/{patient}/$generate-insurance-card`, will be available. This will allow developers to surface digital proof of Medicare coverage to enrollees, providing details on the types of coverage available.
 
-This endpoint references the [CARIN Digital Insurance Card Implementation Guide](https://build.fhir.org/ig/HL7/carin-digital-insurance-card/). It returns a bundle that includes patient and coverage resources conformant to the Digital Insurance Guide profile. An example of this may be found in the [Blue Button Swagger resource](https://sandbox.bluebutton.cms.gov/docs/openapi#/v3/listDigitalInsuranceCard_v3)
+This endpoint references the [CARIN Digital Insurance Card Implementation Guide](https://hl7.org/fhir/us/insurance-card/). It returns a bundle that includes `/Patient` and `/Coverage` resources conformant to the C4DIC Patient and C4DIC Coverage profiles defined in that guide. Examples are available in the [Blue Button Swagger resource](https://sandbox.bluebutton.cms.gov/docs/openapi#/v3/listDigitalInsuranceCard_v3).
 
 ### 6. New pagination parameter for v3 `ExplanationOfBenefit`
 
@@ -193,7 +193,7 @@ Changes include the element name, description, FHIRPath expressions, and other i
 
 ##### `Patient` resource
 
-* Conformance to [C4BB 2.1.0](https://build.fhir.org/ig/HL7/carin-bb/)
+* Conformance to [C4BB](https://build.fhir.org/ig/HL7/carin-bb/)
 * Dual eligibility status extensions have been removed and are now available through the Coverage resource
 * "Member Number" now refers to an individual's MBI
 * [Patient merge](#new-in-v3-patient-merge) implemented
@@ -201,7 +201,7 @@ Changes include the element name, description, FHIRPath expressions, and other i
 ##### `Coverage` resource
 
 * All extensions replaced with FHIR-conformant extensions + proper CodeSystems
-* Now conform to [C4BB 2.1.0](https://build.fhir.org/ig/HL7/carin-bb/) and US Core 6.1.0.
+* Now conform to [C4BB](https://build.fhir.org/ig/HL7/carin-bb/) and US Core 6.1.0.
 * Rx elements from Part D plans are included in the Part D Coverage resource
 * Additional Coverage resource for Dual Medicare-Medicaid eligibility status
 * Reference year + reference month concepts deprecated in favor of start and end dates for individual Coverage resources
@@ -210,7 +210,7 @@ Changes include the element name, description, FHIRPath expressions, and other i
 ##### `ExplanationOfBenefit` resource
 
 * All extensions replaced with FHIR-conformant extensions + proper code systems
-* Claims are mapped to conform to [C4BB 2.1.0](https://build.fhir.org/ig/HL7/carin-bb/)
+* Claims are mapped to conform to [C4BB](https://build.fhir.org/ig/HL7/carin-bb/)
 * DME claims now correctly use the Professional profile
 * Notice of hospice election is available in v3, with claim types 1900 and 2900\. These claims do not receive an adjudicated version, but are almost always followed up with a submitted hospice claim several weeks after the notice of election is available
 * A new metadata field, `source`, has been added to identify the CMS system from which the information originated:
@@ -319,7 +319,7 @@ GET ExplanationOfBenefit?profile=https://bluebutton.cms.gov/fhir/StructureDefini
 
 ### Widespread availability of partially adjudicated claims (PAC) data
 
-v3 enables greater availability of non-Final Action claim elements and greater interoperability with adjudicated claims than in v2. They are represented using the `ExplanationOfBenefit` resource and are profiled to the CARIN Blue Button 2.1.0 profiles. Partially adjudicated claims data is located in the Shared Systems database. More information about [how to query this data](#how-to-use-shared-systems-data).
+v3 gives you access to non-Final Action claim elements. They are represented using the `ExplanationOfBenefit` resource and are profiled to the CARIN Blue Button 2.1.0 profiles. Partially adjudicated claims data is located in the Shared Systems database. More information about [how to query this data](#how-to-use-shared-systems-data).
 
 Disclaimers for non-Final Action claims:
 
