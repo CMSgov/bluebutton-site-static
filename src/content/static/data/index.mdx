@@ -23,16 +23,15 @@ The Blue Button API retrieves data from the CMS [Integrated Data Repository](htt
 
 ## Data freshness
 
-In v1/v2, there can be several months' delay between the creation of an enrollee's information and when Blue Button's upstream data provider, the Beneficiary FHIR Data (BFD) server, receives it. In v3,  we eliminated this lag time. An enrollee's information is now often available several months before Medicare coverage starts.
-The following table shows the update frequency for data ingested across versions.
+An enrollee's information is often available several months before Medicare coverage starts. The following table shows how often Blue Button's upstream data provider, the Beneficiary FHIR Data (BFD) server, ingests each type of data.
 
-| FHIR resource | v1 and v2 data ingestion frequency | v3 data ingestion frequency |
-| :--- | :--- | :---|
-| Patient | Weekly, on Friday | 6 times a week, Sunday to Friday |
-| Coverage | Weekly, on Friday | 6 times a week, Sunday to Friday |
-| ExplanationOfBenefit - Part A/B (Adjudicated) | Weekly, on Friday | Weekly, on Tuesday|
-| ExplanationOfBenefit - Part D | Weekly, on Friday | 5 times a week, Sunday to Thursday |
-| ExplanationOfBenefit - Part A/B (Shared system) | N/A | 4 times a week, Sunday and Tuesday to Thursday |
+| FHIR resource | Data ingestion frequency |
+| :--- | :--- |
+| Patient | 6 times a week, Sunday to Friday |
+| Coverage | 6 times a week, Sunday to Friday |
+| ExplanationOfBenefit - Part A/B (Adjudicated) | Weekly, on Tuesday |
+| ExplanationOfBenefit - Part D | 5 times a week, Sunday to Thursday |
+| ExplanationOfBenefit - Part A/B (Shared system) | 4 times a week, Sunday and Tuesday to Thursday |
 
 
 ## Widespread availability of partially adjudicated claims (PAC) data
