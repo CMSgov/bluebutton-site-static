@@ -381,7 +381,7 @@ Linking item example:
 
 ## Filtering claims by metadata
 
-Every `ExplanationOfBenefit` carries metadata that describes where the claim came from and how it is labeled. v3 exposes three search parameters for filtering on that metadata: `_source`, `_tag` and `_security`. By default, Blue Button returns all claims without any filtering.
+Every `ExplanationOfBenefit` carries metadata that describes where the claim came from and how it is labeled. v3 exposes three search parameters for filtering on that metadata: `_source`, `_tag` and `_security`. Without any filters, Blue Button returns Part A and B claims from the National Claims History (NCH) and Part D claims from the Drug Data Processing System (DDPS), the same as `_source=NCH,DDPS`. It does not return Shared Systems claims by default.
 
 ### _source
 
@@ -442,7 +442,7 @@ PAC data exists only for Part A and B claims. Part D claims come from DDPS and a
 
 ### Retrieve partially adjudicated claims
 
-By default, Blue Button returns claims from both the Shared Systems and the National Claims History, so PAC claims are already in an unfiltered `ExplanationOfBenefit` response. To retrieve only claims from the Shared Systems, filter on the source system with `_tag` or `_source` (refer to [Filtering claims by metadata](#filtering-claims-by-metadata)):
+Without any filters, Blue Button returns Part A and B claims from the National Claims History (NCH) and Part D claims from the Drug Data Processing System (DDPS). It does not return claims from the Shared Systems by default, so an unfiltered `ExplanationOfBenefit` response does not include PAC claims. To retrieve only claims from the Shared Systems, filter on the source system with `_tag` or `_source` (refer to [Filtering claims by metadata](#filtering-claims-by-metadata)):
 
 ```
 GET /v3/fhir/ExplanationOfBenefit?_tag=https://bluebutton.cms.gov/fhir/CodeSystem/System-Type|SharedSystem
