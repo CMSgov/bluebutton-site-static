@@ -323,7 +323,7 @@ v3 gives you access to non-Final Action claim elements. They are represented usi
 
 Disclaimers for non-Final Action claims:
 
-* Claims with outcome = partial **may contain nonsensical values in coded elements**, such as invalid CPT/HCPCS codes and invalid diagnosis codes, due to their non-finalized nature. This is more likely in claims with a claim type code of 1XXX. You can use `ExplanationOfBenefit.outcome` to determine a claim's processing stage.
+* Claims with `outcome` = `partial` **may contain nonsensical values in coded elements**, such as invalid CPT/HCPCS codes and invalid diagnosis codes, due to their non-finalized nature. This is more likely in claims with a claim type code of 1XXX. You can use `ExplanationOfBenefit.outcome` to determine a claim's processing stage.
 * **Not all fields are available in non-Final Action claims**. Most of these relate to benefit balance information that isn't available until a claim has been fully adjudicated. Ongoing work is improving parity between Shared Systems data and the National Claims History.
 
 #### How to use Shared Systems data
@@ -459,7 +459,7 @@ What this enables for your application:
 #### How it works
 
 1. A provider submits a claim to Medicare.
-2. The claim is picked up by the relevant Shared System (FISS, MCS, or VMS) and becomes available in Blue Button v3, tagged `SharedSystem`, with `outcome=partial` or `outcome=complete`, depending on processing status.
+2. The claim is picked up by the relevant Shared System (FISS, MCS, or VMS) and becomes available in Blue Button v3, tagged `SharedSystem`, with `outcome` = `partial` or `complete`, depending on processing status.
 3. As the claim is adjusted or finalized, the Shared Systems record updates in place — your application should expect to see the same claim change over time (see [Claim Control Numbers](#claim-control-numbers-in-v3), for how to track this).
 4. Once the claim is fully adjudicated, it also appears in the National Claims History (NCH) source, tagged NationalClaimsHistory.
 
@@ -507,7 +507,7 @@ Syntax (just one):
 You can combine these with other search parameters.
 
 
-<Alert size="slim" variant="info">**Note:** Because NCH claims load only weekly, filtering for non-fully adjudicated claims may result in partial claims. It is a best practice to avoid searching using outcome=partial by itself to avoid missing claims.</Alert>
+<Alert size="slim" variant="info">**Note:** Because NCH claims load only weekly, filtering for non-fully adjudicated claims may result in partial claims. It is a best practice to avoid searching using `outcome=partial` by itself to avoid missing claims.</Alert>
 
 #### Final Action
 
