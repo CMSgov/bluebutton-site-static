@@ -4,21 +4,21 @@ seo:
   description: "Explain the Blue Button authorization flow to developers"
 sortOrder: 2
 ---
-Blue Button uses [OAuth 2.0](https://www.oauth.com/) with [Proof Key for Code Exchange (PKCE)](https://tools.ietf.org/html/rfc7636). Your app redirects the user to Medicare.gov, they log in and grant consent, and you get an access token. Here's the full flow.
+Blue Button uses [OAuth 2.0](https://www.oauth.com/) with [Proof Key for Code Exchange (PKCE)](https://tools.ietf.org/html/rfc7636). The app redirects the user to Medicare.gov, the user logs in and grants consent, and the app receives an access token. The full flow is below.
 
 ## How it works
 
-1. Your app redirects the user to the Blue Button `/authorize` endpoint
-2. The user logs into Medicare.gov with Login.gov, CLEAR, ID.me, or their Medicare.gov account and grants your app access
-3. Blue Button redirects back to your app with an authorization code
-4. Your app exchanges that code for an access token
-5. You use the access token to call the API
+1. The app redirects the enrollee to the Blue Button `/authorize` endpoint
+2. The enrollee logs into Medicare.gov with Login.gov, CLEAR, ID.me, or their Medicare.gov account and grants the app access
+3. Blue Button redirects back to the app with an authorization code
+4. The app exchanges that code for an access token
+5. The app uses the access token to call the API
 
-To learn more about setting up your sandbox application, see [Quickstart](/quickstart/).
+To learn more about setting up a sandbox application, refer to [Quickstart](/quickstart/).
 
 ## Get an authorization code
 
-To let a user authorize your app, send them to the Blue Button API `/authorize` endpoint with the right parameters.
+To let an enrollee authorize an app, send them to the Blue Button API `/authorize` endpoint with the required parameters.
 
 Example call:
 
@@ -33,8 +33,8 @@ https://sandbox.bluebutton.cms.gov/v3/o/authorize/?client_id=swBu7LWsCnIRfu530qn
 
 | Parameter | Required | Description |
 | :---- | :---- | :---- |
-| `client_id` | Yes | Your application's client ID |
-| `redirect_uri` | Yes | Must match a registered callback URL for your application |
+| `client_id` | Yes | The application's client ID |
+| `redirect_uri` | Yes | Must match a registered callback URL for the application |
 | `response_type` | Yes | Always `code` |
 | `state` | Yes | Random string (16+ characters) to prevent CSRF |
 | `scope` | No | Space-separated list of scopes (URL-encoded) |
@@ -42,7 +42,7 @@ https://sandbox.bluebutton.cms.gov/v3/o/authorize/?client_id=swBu7LWsCnIRfu530qn
 | `code_challenge_method` | Yes | Always `S256` |
 | `lang` | No | `en` (English) or `es` (Spanish) for the authorization screen |
 
-The user logs in at Medicare.gov and sees what data your app is requesting. If they click Connect, Blue Button redirects back to your `redirect_uri` with a code and state parameter. For example:
+The enrollee logs in at Medicare.gov and sees what data the app is requesting. If the enrollee clicks Share, Blue Button redirects back to the `redirect_uri` with a code and state parameter. For example:
 
 ```http
 http://localhost:8080/callback?code=TSjqiZCdJwGyytGjz2GzziPfHTJ6z2&state=YOUR_STATE_VALUE
@@ -52,29 +52,29 @@ http://localhost:8080/callback?code=TSjqiZCdJwGyytGjz2GzziPfHTJ6z2&state=YOUR_ST
 
 The Blue Button user authorization screens are available in English (default) and Spanish. Language selection for these screens works as follows:
 
-* To specify the language for the Blue Button authorization screens clearly, add the optional `lang` parameter to your `/authorize` request. Valid values are `en` (English) and `es` (Spanish). For example:
+* To specify the language for the Blue Button authorization screens clearly, add the optional `lang` parameter to the `/authorize` request. Valid values are `en` (English) and `es` (Spanish). For example:
 
 ```http
 https://sandbox.bluebutton.cms.gov/v3/o/authorize/?lang=es
 ```
 
-* If the `lang` parameter is omitted or is set to a value other than `en` or `es`, the API server will next check the `Accept-Language` HTTP header in the `/authorize` request.
-  * If the language settings in a user's web browser list Spanish higher in the preference list than English, the browser will automatically include the correct `Accept-Language` value to request the Spanish-language screens.
-* If neither English nor Spanish is requested via the `lang` parameter or `Accept-Language` header, the API server will default to the English version of the authorization screens.
+* If the `lang` parameter is omitted or is set to a value other than `en` or `es`, the API server next checks the `Accept-Language` HTTP header in the `/authorize` request.
+  * If the language settings in an enrollee's web browser list Spanish higher in the preference list than English, the browser automatically includes the correct `Accept-Language` value to request the Spanish-language screens.
+* If the `lang` parameter or `Accept-Language` header does not request English or Spanish, the API server defaults to the English version of the authorization screens.
 
 ## Exchange the code for a token
 
-If the user authorizes your application, the Blue Button API redirects them back to the `redirect_uri` you registered. It appends an authorization code and the state parameter your application sent to the URL.
+If the enrollee authorizes the application, the Blue Button API redirects them back to the registered `redirect_uri`. It appends an authorization code and the state parameter that the application sent to the URL.
 
-For example, if the Redirect URI is `http://localhost:8080/testclient/callback`, the Blue Button API will redirect with this request:
+For example, if the Redirect URI is `http://localhost:8080/testclient/callback`, the Blue Button API redirects with this request:
 
 ```http
 GET http://localhost:8080/testclient/callback?code=TSjqiZCdJwGyytGjz2GzziPfHTJ6z2\&state=8e896a59f0744a8e93bf2f1f13230
 ```
 
-Your application should verify that the state parameter returned in the redirect URI matches the state parameter you sent in the authorization request [to prevent CSRF](https://www.rfc-editor.org/info/rfc6749/#section-10.12).
+The application should verify that the state parameter returned in the redirect URI matches the state parameter sent in the authorization request [to prevent CSRF](https://www.rfc-editor.org/info/rfc6749/#section-10.12).
 
-Your application can now exchange the code provided in the redirected request for an access token.
+The application can now exchange the code provided in the redirected request for an access token.
 
 To retrieve an access token, `POST` to the Blue Button `/token` endpoint providing the code with the following parameters:
 
@@ -110,13 +110,13 @@ Applications in the “1 hour” access category do not receive a refresh token 
 
 For applications in the “1 hour” or “13 months” access expiration groups, the response shows the user's `access_grant_expiration` date.
 
-See which [access category](/api-documentation/fetching-patient-data/#duration-of-access) best fits your app.
+Refer to the [access category](/api-documentation/fetching-patient-data/#duration-of-access) that best fits the app.
 
 ## Exchange refresh token for new access token
 
-Access tokens expire after 1 hour. You can’t use an expired access token to access data. To access data after an access token expires, request a new access token using a refresh token. Refresh tokens are available to applications in the “13 months” and “Research” access duration categories.
+Access tokens expire after 1 hour. An expired access token cannot access data. To access data after an access token expires, request a new access token using a refresh token. Refresh tokens are available to applications in the “13 months” and “Research” access duration categories.
 
-You can use a refresh token at any time in your application's workflow, including before an access token expires.
+An application can use a refresh token at any time in its workflow, including before an access token expires.
 
 To retrieve a new refresh token, `POST` to the Blue Button API `/token` endpoint with the following parameters:
 
@@ -174,12 +174,12 @@ Valid requests to the `/revoke` endpoint will always return a 200 response, rega
 
 ## Expire authenticated user for sandbox testing
 
-For testing in our sandbox, use the `/expireauthenticateduser` endpoint. This will expire the authorization given by a patient user.
+For testing in the Blue Button sandbox, use the `/expireauthenticateduser` endpoint. This expires the authorization given by a user.
 
-`/expireauthenticateduser` can be used to test your code for the following conditions that produce the same error responses via the API:
+Use `/expireauthenticateduser` to test application code for the following conditions that produce the same error responses via the API:
 
-* When an access token expires, without needing to wait for the expiration in 1 hour
-* When a patient revokes access to your application
+* When an access token expires, without waiting for the 1-hour expiration
+* When a patient revokes access to the application
 * When access granted to a patient's data has expired
 
 POST to the Blue Button API `/expireauthenticateduser` endpoint with the following parameters:
@@ -213,15 +213,15 @@ HTTP / 1.1 200 OK
 
 ## Native and mobile applications
 
-The Blue Button API supports the [OAuth 2.0 Authorization Framework](https://www.rfc-editor.org/info/rfc6749/) using the [authorization code grant](https://www.rfc-editor.org/rfc/rfc6749#section-1.3.1) with a [confidential client](https://www.rfc-editor.org/rfc/rfc6749#section-2.1) type flow. To keep Medicare enrollees’ data secure during authentication, we don’t support implicit grants or public client types.
+The Blue Button API supports the [OAuth 2.0 Authorization Framework](https://www.rfc-editor.org/info/rfc6749/) using the [authorization code grant](https://www.rfc-editor.org/rfc/rfc6749#section-1.3.1) with a [confidential client](https://www.rfc-editor.org/rfc/rfc6749#section-2.1) type flow. To keep Medicare enrollees’ data secure during authentication, Blue Button does not support implicit grants or public client types.
 
-For best practices for the type of application you’re developing, review the [OAuth 2.0 for Native Apps](https://www.rfc-editor.org/rfc/rfc8252.txt).
+For best practices, review the [OAuth 2.0 for Native Apps](https://www.rfc-editor.org/rfc/rfc8252.txt).
 
-Use a proxy middleware server to reduce security risks. Follow a Backend-for-Frontend (BFF) authentication pattern. In the BFF pattern, a backend server performs all authorization code and refresh token exchanges. For examples of this type of proxy middleware client/server implementation, check out our sample applications in [Node](https://github.com/CMSgov/bluebutton-sample-client-nodejs-react) or [Python](https://github.com/CMSgov/bluebutton-sample-client-python-react).
+Use a proxy middleware server to reduce security risks. Follow a Backend-for-Frontend (BFF) authentication pattern. In the BFF pattern, a backend server performs all authorization code and refresh token exchanges. For examples of this type of proxy middleware client/server implementation, refer to the Blue Button sample applications in [Node](https://github.com/CMSgov/bluebutton-sample-client-nodejs-react) or [Python](https://github.com/CMSgov/bluebutton-sample-client-python-react).
 
 ## Proof Key for Code Exchange (PKCE) extension usage
 
-To improve your application's security, we require you to use the [Proof Key for Code Exchange (PKCE) extension](https://tools.ietf.org/html/rfc7636).
+To improve application security, Blue Button requires the use of the [Proof Key for Code Exchange (PKCE) extension](https://tools.ietf.org/html/rfc7636).
 
 There are several reasons to use the PKCE extension:
 
@@ -231,7 +231,7 @@ There are several reasons to use the PKCE extension:
 
 PKCE uses a code challenge derived from a `code-verifier`.
 
-Here's how it works:
+The process works as follows:
 
 1. Generate a random `code_verifier` (43-128 characters, URL-safe)
 2. Compute the challenge: `code_challenge = BASE64URL(SHA256(code_verifier))`
@@ -240,7 +240,7 @@ Here's how it works:
 
 ## Scopes
 
-Scopes define the API endpoints your application can access. The Blue Button API uses [HL7 FHIR Scopes](https://hl7.org/fhir/smart-app-launch/scopes-and-launch-context.html) to manage access to Medicare enrollee data. Scopes are required on the auth request. If you don't request them, the server will return an error.
+Scopes define the API endpoints an application can access. The Blue Button API uses [HL7 FHIR Scopes](https://hl7.org/fhir/smart-app-launch/scopes-and-launch-context.html) to manage access to Medicare enrollee data. The authorization request requires scopes. If the request omits scopes, the server returns an error.
 
 | Scope | Permission |
 | :---- | :---- |
@@ -259,7 +259,7 @@ Scopes define the API endpoints your application can access. The Blue Button API
 
 ## Testing token expiration
 
-In the sandbox, you can force-expire a user's access grant for testing:
+In the sandbox, developers can force-expire a user's access grant for testing:
 
 ```bash title="Terminal"
 curl -X POST "https://sandbox.bluebutton.cms.gov/v3/o/expire_authenticated_user/-20140000000001/" \
@@ -271,7 +271,7 @@ This simulates token expiration, access revocation, and grant expiration, all of
 
 ## Web applications
 
-The Blue Button API supports the Authorization Code flow for server-based web applications. Use the following settings when registering your application:
+The Blue Button API supports the Authorization Code flow for server-based web applications. Use the following settings when registering an application:
 
 Settings:
 
@@ -292,11 +292,11 @@ Response (unsuccessful with `400` status code):
 }
 ```
 
-If you receive this error, verify that your application sent the correct refresh token sent the correct value. If it's already been used, direct the enrollee to re-authorize by following the original authorization flow above.
+If the application receives this error, verify that it sent the correct refresh token. If the application already used the token, direct the enrollee to re-authorize by following the original authorization flow above.
 
 ### Client credentials or permissions problems
 
-If your request has any issues with client credentials or permissions, the following response will be received:
+If a request has any issues with client credentials or permissions, Blue Button returns the following response:
 
 Response (unsuccessful with `401` status code):
 
@@ -306,11 +306,11 @@ Response (unsuccessful with `401` status code):
 }
 ```
 
-If you receive this message, double-check that the request looks correct. If everything looks correct, email  bluebuttonapi@cms.hhs.gov, and the Blue Button API team can help troubleshoot.
+If the application receives this message, verify that the request is correct. If it is, email bluebuttonapi@cms.hhs.gov, and the Blue Button API team can help troubleshoot.
 
 ### Expired Data Access Grant
 
-If your authorization for accessing user data has expired, the corresponding access token will not be refreshed. Attempts to refresh the token will result in the following error message:
+If the authorization for accessing user data has expired, Blue Button does not refresh the corresponding access token. Attempts to refresh the token return the following error message:
 
 Response (unsuccessful with `400` status code):
 
