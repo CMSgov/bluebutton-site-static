@@ -60,7 +60,7 @@ The v3 endpoint *structure* is unchanged. That is, all v2 endpoints have a v3 an
 * `/v3/fhir/ExplanationOfBenefit`
 * `/v3/fhir/metadata`
 * `/v3/connect/userinfo`
-* **NEW:** `/v3/fhir/Patient/{patient}/$generate-insurance-card`
+* **NEW:** `/v3/fhir/Patient/$generate-insurance-card`
 
 In terms of structure, under v3, Blue Button adds a new endpoint that provides a [CARIN for Digital Insurance Card](https://hl7.org/fhir/us/insurance-card/STU1.1/) (C4DIC) bundle, described later in this document under **CARIN for Digital Insurance Card (C4DIC) data endpoint**. Note that the shape of the data returned from v3 endpoints changes in several critical ways, so even if the URLs look familiar, developers will need to address differences in the FHIR data returned under v3.
 
@@ -133,7 +133,7 @@ Additionally, in v3, patients can opt in to share substance use information for 
 
 ### 5. CARIN for Digital Insurance Card (C4DIC) data endpoint
 
-In v3, a new endpoint, `/v3/fhir/Patient/{patient}/$generate-insurance-card`, will be available. This will allow developers to surface digital proof of Medicare coverage to enrollees, providing details on the types of coverage available.
+In v3, a new endpoint, `/v3/fhir/Patient/$generate-insurance-card`, will be available. This will allow developers to surface digital proof of Medicare coverage to enrollees, providing details on the types of coverage available.
 
 This endpoint references the [CARIN Digital Insurance Card Implementation Guide](https://hl7.org/fhir/us/insurance-card/). It returns a bundle that includes `/Patient` and `/Coverage` resources conformant to the C4DIC Patient and C4DIC Coverage profiles defined in that guide. Examples are available in the [Blue Button Swagger resource](https://sandbox.bluebutton.cms.gov/docs/openapi#/v3/listDigitalInsuranceCard_v3).
 

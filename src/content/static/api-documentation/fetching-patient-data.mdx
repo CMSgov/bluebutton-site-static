@@ -486,6 +486,6 @@ Blue Button returns only the latest version of a claim from each source, so olde
 
 ## Working with digital insurance card data 
 
-The `/v3/fhir/Patient/{patient}/$generate-insurance-card` endpoint lets developers show enrollees digital proof of Medicare coverage, including the types of coverage available.
+The `/v3/fhir/Patient/$generate-insurance-card` endpoint lets developers show enrollees digital proof of Medicare coverage, including the types of coverage available.
 
 This endpoint references the [CARIN Digital Insurance Card Implementation Guide](https://hl7.org/fhir/us/insurance-card/). It returns a bundle that includes `/Patient` and `/Coverage` resources conformant to the C4DIC Patient and C4DIC Coverage profiles defined in that guide. Examples are available in the [Blue Button Swagger resource](https://sandbox.bluebutton.cms.gov/docs/openapi#/v3/listDigitalInsuranceCard_v3). 
