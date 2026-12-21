@@ -77,9 +77,9 @@ Read operations with an ID (`/Patient/-9985028219431`) return a single resource 
 
 ## Working with identifiers 
 
-In FHIR, the `Resource.id` element (the resource ID) and the `identifier` attribute are easy to confuse.
+In FHIR, the `Resource.id` element (the Resource ID) and the `identifier` attribute are easy to confuse.
 
-* **Resource ID:** In the Blue Button API, the resource ID is an internal identifier from Blue Button's source database. It labels the resource within the system, appearing in the resource's `id` element and in read URLs such as `/Patient/-9985028219431`, and carries no meaning outside Blue Button. Blue Button guarantees that the Resource ID is unique to a particular resource and always a single value.  
+* **Resource ID:** In the Blue Button API, the Resource ID is an internal identifier from Blue Button's source database. It labels the resource within the system, appearing in the resource's `id` element and in read URLs such as `/Patient/-9985028219431`, and carries no meaning outside Blue Button. Blue Button guarantees that the Resource ID is unique to a particular resource and always a single value.  
 * **Identifier:** The identifier attribute typically provides identifiers used outside FHIR. In the Blue Button API, the `Patient.identifier` attribute provides the [Medicare Beneficiary ID (MBI)](https://www.cms.gov/medicare/new-medicare-card). The MBI is the number on an enrollee's Medicare card.
 
 In FHIR, the identifier attribute is a list element that could supply multiple identifiers. Use [discriminators](https://www.hl7.org/fhir/R4/profiling.html#discriminator) to distinguish between the entries and select the desired identifier.
