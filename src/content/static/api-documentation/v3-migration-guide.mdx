@@ -181,9 +181,9 @@ The following table shows the update frequency for data ingested across versions
 | :---- | :---- | :---- |
 | `Patient` | Weekly, on Friday | 6 times a week, Sunday to Friday |
 | `Coverage` | Weekly, on Friday | 6 times a week, Sunday to Friday |
-| `ExplanationOfBenefit` \- Part A/B (Adjudicated) | Weekly, on Friday | Weekly, on Tuesday. |
+| `ExplanationOfBenefit` \- Parts A and B (Adjudicated) | Weekly, on Friday | Weekly, on Tuesday. |
 | `ExplanationOfBenefit` \- Part D | Weekly, on Friday | 5 times a week, Sunday to Thursday |
-| `ExplanationOfBenefit` \- Part A/B (Shared Systems) | N/A | 4 times a week, Sunday and Tuesday to Thursday |
+| `ExplanationOfBenefit` \- Parts A and B (Shared Systems) | N/A | 4 times a week, Sunday and Tuesday to Thursday |
 
 ### Field mappings and data element changes
 
@@ -448,7 +448,7 @@ In the [Data Dictionary](/data-dictionary/), fields populated by a CMS code syst
 
 ### Accessing Partially Adjudicated Claims via  Shared Systems
 
-Blue Button v3 gives applications access to claims data from CMS's Shared Systems (FISS for institutional claims, MCS for professional claims, and VMS for DME claims) well before a claim finishes adjudication. Where fully adjudicated Part A/B data can take weeks to appear, Shared Systems data is typically available within days of a provider submitting a claim.
+Blue Button v3 gives applications access to claims data from CMS's Shared Systems (FISS for institutional claims, MCS for professional claims, and VMS for DME claims) well before a claim finishes adjudication. Where fully adjudicated Parts A and B data can take weeks to appear, Shared Systems data is typically available within days of a provider submitting a claim.
 
 What this enables for your application:
 
@@ -464,7 +464,7 @@ What this enables for your application:
 4. Once the claim is fully adjudicated, it also appears in the National Claims History (NCH) source, tagged NationalClaimsHistory.
 
 
-<Alert size="slim" variant="info">**Note:** Shared Systems data applies only to Part A/B claims. No partially adjudicated feed exists for Part D (prescription drug) claims. Part D claims, sourced from DDPS, are only available in Blue Button once fully adjudicated. Applications should not build logic that expects a "partial" state for Part D EOBs. Read the details on [filtering by source/tag](#field-mappings-and-data-element-changes). Check the [deduplication guidance](#deduplicating-claims-and-identifying-duplicates) section as a claim moves from partial to final.</Alert>
+<Alert size="slim" variant="info">**Note:** Shared Systems data applies only to Parts A and B claims. No partially adjudicated feed exists for Part D (prescription drug) claims. Part D claims, sourced from DDPS, are only available in Blue Button once fully adjudicated. Applications should not build logic that expects a "partial" state for Part D EOBs. Read the details on [filtering by source/tag](#field-mappings-and-data-element-changes). Check the [deduplication guidance](#deduplicating-claims-and-identifying-duplicates) section as a claim moves from partial to final.</Alert>
 
 ### Claim Adjudication using "Outcome" and "Final Action"
 
