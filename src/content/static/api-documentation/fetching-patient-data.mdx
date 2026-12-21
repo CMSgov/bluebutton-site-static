@@ -473,7 +473,7 @@ GET /v3/fhir/ExplanationOfBenefit?_tag=https://bluebutton.cms.gov/fhir/CodeSyste
 
 Do not search with `outcome=partial` alone. NCH claims load only weekly, so a claim can finish processing in the Shared Systems before its final version appears in the National Claims History. Filtering on `partial` by itself can miss claims.
 
-Do not rely on the `Final-Action` tag to determine processing status. Final Action does not always match the processing stage of a claim.
+<Alert size="slim">**Note:** Do not rely on the `Final-Action` tag from NCH to determine processing status. `Final-Action` does not always match the processing stage of a claim.</Alert>
 
 ### Handle claims that change
 
