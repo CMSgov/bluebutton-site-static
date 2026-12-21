@@ -39,7 +39,7 @@ For the full list of endpoints and parameters, refer to the [Swagger docs](https
 
 ## Read the response
 
-Search operations such as `/Patient`, `/ExplanationOfBenefit`, and `/ExplanationOfBenefit?patient=123` return a [FHIR Bundle](https://www.hl7.org/fhir/R4/bundle.html). A Bundle is a container that holds a list of matching resources.
+Search operations such as `/Patient`, `/ExplanationOfBenefit`, and `/ExplanationOfBenefit?patient=123` return a [FHIR Bundle](https://www.hl7.org/fhir/R4/bundle.html). A Bundle is a container that holds a list of matching resources. Blue Button paginates search results, so each Bundle holds one page of records. Refer to [Handling pagination](/api-documentation/handling-pagination/) for how to navigate through the pages.
 
 ```json
 {
