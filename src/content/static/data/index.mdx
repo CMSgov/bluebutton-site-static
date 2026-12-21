@@ -41,7 +41,7 @@ v3 gives you access to partially adjudicated claim elements. These claims use th
 Disclaimers for non-Final Action claims:
 
 * Claims with `outcome = partial` may contain invalid values in coded elements, such as invalid CPT, HCPCS, or diagnosis codes, because the claim hasn't finished processing. This is more common for claims with a claim type code of 1XXX. Check ExplanationOfBenefit.outcome to find a claim's processing stage.
-* Not all fields appear on partial claims. Most of the missing fields relate to benefit balance information, which isn't available until a claim fully adjudicates. CMS is working to close this gap between Shared Systems data and National Claims History data.
+* Not all fields are available in non-Final Action claims. Most of the missing fields relate to benefit balance information, which isn't available until a claim fully adjudicates. CMS is working to close this gap between Shared Systems data and National Claims History data.
 
 
 ## FHIR resources
