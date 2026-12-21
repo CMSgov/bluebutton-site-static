@@ -5,7 +5,7 @@ seo:
 sortOrder: 5.3
 ---
   
-A single patient can have hundreds of claims. Blue Button paginates search results: 10 per page by default, 50 max. Here's how to work through them.
+A single patient can have hundreds of claims. Blue Button paginates search results: 10 per page by default, 50 max. The sections below explain how to retrieve all of them.
 
 ## How pagination works 
 
@@ -44,7 +44,7 @@ In the example above, `Bundle.total` shows that the result set has 89 records, b
 
 ### Follow the next link 
 
-To get the next page, fetch the URL from the next link:
+To retrieve the next page, request the URL from the `next` link:
 
 ```bash title="Terminal"
 curl "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?_offset=10&_count=10&patient=..." \
@@ -52,14 +52,14 @@ curl "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?_offset=10
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 
-<Alert size="slim" variant="warning"> **WARNING** Always use the full URL from `Bundle.link`. Don't construct pagination URLs yourself. The server may include parameters you're not aware of. </Alert>
+<Alert size="slim" variant="warning"> **WARNING** Always use the full URL from `Bundle.link`. Do not construct pagination URLs, because the server may include parameters an app does not know about. </Alert>
 
 ## Control page size 
 
 Use count to control how many resources come back per page:
 
 ```bash title="Terminal"
-# Get 50 claims per page (maximum)
+# Retrieve 50 claims per page (the maximum)
 curl "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?_count=50" \
   -H "Accept: application/json" \
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
@@ -69,11 +69,11 @@ curl "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?_count=50"
 | :---- | :---- | :---- |
 | `_count` | 10 | 50 |
 
-Larger pages mean fewer requests but bigger responses. If you're pulling all claims for a patient, `_count=50` reduces round trips.
+Larger pages mean fewer requests but bigger responses. To retrieve all claims for a patient, `_count=50` reduces the number of requests.
 
 ## Build a complete dataset 
 
-To fetch all claims for a patient, follow the links below until there are no more. Below is some sample code that will help you get started:
+To retrieve all claims for a patient, follow the `next` links until there are no more. The sample code below shows one way to do it:
 
 ```python
 import requests
@@ -107,14 +107,14 @@ For actual production usage, we recommend adding more robust error handling for 
 
 ## Handle data changes during pagination
 
-Claims data can be updated while you're paginating through results. Because pagination is offset-based, a claim added or removed mid-walk shifts every record after it, so you can skip a claim entirely or read the same one twice.
+Claims data can be updated while an app is paging through results. Because pagination is offset-based, a claim added or removed partway through shifts every record after it, so an app can skip a claim entirely or read the same one twice.
 
 Some strategies for handling this:
 
-* **Bound the window before you start.** Capture a timestamp, then cap every page with `_lastUpdated=le{timestamp}`. The result set stays stable no matter what changes upstream, and you resume the next sync with `gt{timestamp}`.  
-* **Use `_lastUpdated` to detect changes.** After your initial full fetch, use `_lastUpdated=gtYOUR_LAST_SYNC_DATE` in subsequent requests to get only what changed. The operator prefix is required: `lt`, `le`, `gt`, or `ge`.  
-* **Accept eventual consistency.** For apps that display claims rather than reconcile them, an occasional skipped or duplicated record is fine. The next full sync will catch up.
+* **Bound the window before you start.** Capture a timestamp, then cap every page with `_lastUpdated=le{timestamp}`. The result set stays stable no matter what changes upstream, and the next sync resumes with `gt{timestamp}`.  
+* **Use `_lastUpdated` to detect changes.** After the initial full retrieval, use `_lastUpdated=gtYOUR_LAST_SYNC_DATE` in subsequent requests to retrieve only what changed. The operator prefix is required: `lt`, `le`, `gt`, or `ge`.  
+* **Accept eventual consistency.** For apps that display claims rather than reconcile them, an occasional skipped or duplicated record is fine. The next full sync corrects it.
 
-<Alert>**Note:** `_lastUpdated` returns added and modified claims only: it can't tell you a claim was removed, so schedule a periodic full resync. On v3, pass `_source` or `_tag` alongside it; otherwise Blue Button applies `_source=NCH,DDPS` and your sync will miss every update to partially adjudicated claims.</Alert>
+<Alert>**Note:** `_lastUpdated` returns added and modified claims only: it can't show that a claim was removed, so schedule a periodic full resync. On v3, pass `_source` or `_tag` alongside it; otherwise Blue Button applies `_source=NCH,DDPS` and the sync will miss every update to partially adjudicated claims.</Alert>
 
 <Alert size="slim" variant="success">**Tip:** For most apps, the simplest approach is: do a full fetch on first load bounded by `le{timestamp}`, then use `_lastUpdated` for incremental updates going forward, with a periodic full resync to catch removals.</Alert>
