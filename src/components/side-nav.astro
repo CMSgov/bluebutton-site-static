@@ -5,7 +5,7 @@ import Swagger from '#assets/images/swagger.svg'
 import Github from '@uswds/uswds/img/usa-icons/github.svg'
 import {
   getDataCollection,
-  getGuidesCollection,
+  getApiDocumentationCollection,
   getProductionCollection,
   getQuickstartCollection,
 } from '../utils/collections'
@@ -13,7 +13,7 @@ import {
 import Icon from './icon.astro'
 import Link from './link.astro'
 
-const guidesLinks = await getGuidesCollection()
+const guidesLinks = await getApiDocumentationCollection()
 const dataLinks = await getDataCollection()
 const quickStartLinks = await getQuickstartCollection()
 const productionLinks = await getProductionCollection()
@@ -55,8 +55,8 @@ const isActive = (path: string) => path === Astro.url.pathname
         <li class="usa-sidenav__item">
           <Link
             to="/[...slug]"
-            params={{ slug: 'guides' }}
-            class={isActive($path({ to: '/[...slug]', params: { slug: 'guides' } })) ? 'usa-current' : null}
+            params={{ slug: 'api-documentation' }}
+            class={isActive($path({ to: '/[...slug]', params: { slug: 'api-documentation' } })) ? 'usa-current' : null}
             data-tealium="left-rail">Guides</Link
           >
         </li>

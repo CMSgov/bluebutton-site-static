@@ -73,7 +73,6 @@ export default defineConfig({
   ],
 
   redirects: {
-    '/api-documentation': '/quickstart',
     '/developers': '/api-documentation/',
     '/guide': '/production-access/',
     '/resources': '/quickstart/learning-resources/',
