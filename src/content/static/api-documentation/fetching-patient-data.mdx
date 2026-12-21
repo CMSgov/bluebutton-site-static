@@ -399,7 +399,7 @@ Every `ExplanationOfBenefit` carries metadata that describes where the claim cam
 
 ### _tag
 
-Blue Button supports two tag systems, System-Type and Final-Action. Send each in token format (e.g., `system|code`). Blue Button supports both AND and OR operations.
+Blue Button supports two tag systems, `System-Type` and `Final-Action`. Send each in token format (e.g., `system|code`). Blue Button supports both AND and OR operations.
 
 | Tag | What it returns |
 | :---- | :---- |
@@ -409,7 +409,7 @@ Blue Button supports two tag systems, System-Type and Final-Action. Send each in
 | `https://bluebutton.cms.gov/fhir/CodeSystem/Final-Action\|FinalAction` | Claims with Final Action status. (Note: While this tag exists, Blue Button does not recommend it for filtering claims by processing status. Use `ExplanationOfBenefit.outcome` instead.) |
 | `https://bluebutton.cms.gov/fhir/CodeSystem/Final-Action\|NotFinalAction` | Claims **without** Final Action status. (Note: While this tag exists, Blue Button does not recommend it for filtering claims by processing status. Use `ExplanationOfBenefit.outcome` instead.) |
 
-The System-Type tags are a shorthand for groups of sources. For example, `SharedSystem` covers `FISS`, `MCS` and `VMS`.
+The `System-Type` tags are a shorthand for groups of sources. For example, `SharedSystem` covers `FISS`, `MCS` and `VMS`.
 
 ### _security
 
