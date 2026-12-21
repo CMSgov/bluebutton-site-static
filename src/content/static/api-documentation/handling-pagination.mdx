@@ -106,7 +106,7 @@ Claims data can be updated while an app is paging through results. Because pagin
 
 Some strategies for handling this:
 
-* **Bound the window before you start.** Capture a timestamp, then cap every page with `_lastUpdated=le{timestamp}`. The result set stays stable no matter what changes upstream, and the next sync resumes with `gt{timestamp}`.  
+* **Bound the window before the first request.** Capture a timestamp, then cap every page with `_lastUpdated=le{timestamp}`. The result set stays stable no matter what changes upstream, and the next sync resumes with `gt{timestamp}`.  
 * **Use `_lastUpdated` to detect changes.** After the initial full retrieval, use `_lastUpdated=gtYOUR_LAST_SYNC_DATE` in subsequent requests to retrieve only what changed. The operator prefix is required: `lt`, `le`, `gt`, or `ge`.  
 * **Accept eventual consistency.** For apps that display claims rather than reconcile them, an occasional skipped or duplicated record is fine. The next full sync corrects it.
 
