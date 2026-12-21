@@ -79,5 +79,6 @@ export default defineConfig({
     // legacy redirects
     '/v2': '/api-documentation/',
     '/blog': '/data/resources/',
+    '/eob': '/api-documentation/handling-pagination/',
   },
 })

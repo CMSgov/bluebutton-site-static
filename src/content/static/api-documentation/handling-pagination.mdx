@@ -18,15 +18,15 @@ Search responses include a link array with URLs for navigating the result set:
   "link": [
     {
       "relation": "self",
-      "url": "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?startIndex=0&_count=10&patient=..."
+      "url": "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?_offset=0&_count=10&patient=..."
     },
     {
       "relation": "first",
-      "url": "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?startIndex=0&_count=10&patient=..."
+      "url": "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?_offset=0&_count=10&patient=..."
     },
     {
       "relation": "next",
-      "url": "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?startIndex=10&_count=10&patient=..."
+      "url": "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?_offset=10&_count=10&patient=..."
     },
   ],
   "entry": [ ... ]
@@ -39,6 +39,8 @@ Search responses include a link array with URLs for navigating the result set:
 | `first` | First page of results |
 | `next` | Next page (absent on the last page) |
 | `previous` | Previous page (absent on the first page) |
+
+In the example above, `Bundle.total` shows that the result set has 89 records, but `Bundle.entry` holds only the first page of 10. For more information on Bundles and FHIR search results, refer to [FHIR Bundle](https://hl7.org/fhir/R4/bundle.html) and [FHIR search: managing returned resources](https://www.hl7.org/fhir/R4/search.html#return).
 
 ### Follow the next link 
 
