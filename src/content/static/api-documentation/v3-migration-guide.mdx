@@ -319,12 +319,12 @@ GET ExplanationOfBenefit?profile=https://bluebutton.cms.gov/fhir/StructureDefini
 
 ### Widespread availability of partially adjudicated claims (PAC) data
 
-v3 gives you access to non-Final Action claim elements. They are represented using the `ExplanationOfBenefit` resource and are profiled to the CARIN Blue Button 2.1.0 profiles. Partially adjudicated claims data is located in the Shared Systems database. More information about [how to query this data](#how-to-use-shared-systems-data).
+v3 gives you access to partially adjudicated claims (PAC) data from the Shared Systems database. PACs are represented using the `ExplanationOfBenefit` resource and are profiled to the CARIN Blue Button 2.1.0 profiles. More information about [how to query this data](#how-to-use-shared-systems-data).
 
-Disclaimers for non-Final Action claims:
+Disclaimers for partially adjudicated claims:
 
 * Claims with `outcome` = `partial` **may contain nonsensical values in coded elements**, such as invalid CPT/HCPCS codes and invalid diagnosis codes, due to their non-finalized nature. This is more likely in claims with a claim type code of 1XXX. You can use `ExplanationOfBenefit.outcome` to determine a claim's processing stage.
-* **Not all fields are available in non-Final Action claims**. Most of these relate to benefit balance information that isn't available until a claim has been fully adjudicated. Ongoing work is improving parity between Shared Systems data and the National Claims History.
+* **Not all fields are available in partially adjudicated claims**. Most of these relate to benefit balance information that isn't available until a claim has been fully adjudicated. Ongoing work is improving parity between Shared Systems data and the National Claims History.
 
 #### How to use Shared Systems data
 
