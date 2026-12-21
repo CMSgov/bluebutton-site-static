@@ -21,13 +21,9 @@ Search responses include a link array with URLs for navigating the result set:
       "url": "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?_offset=0&_count=10&patient=..."
     },
     {
-      "relation": "first",
-      "url": "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?_offset=0&_count=10&patient=..."
-    },
-    {
       "relation": "next",
       "url": "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?_offset=10&_count=10&patient=..."
-    },
+    }
   ],
   "entry": [ ... ]
 }
@@ -36,7 +32,6 @@ Search responses include a link array with URLs for navigating the result set:
 | Link relation | Description |
 | :---- | :---- |
 | `self` | The current page |
-| `first` | First page of results |
 | `next` | Next page (absent on the last page) |
 | `previous` | Previous page (absent on the first page) |
 
