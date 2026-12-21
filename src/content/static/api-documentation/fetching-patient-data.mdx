@@ -71,7 +71,7 @@ Use the following fields to work with the response:
 
 Read operations with an ID (`/Patient/-9985028219431`) return a single resource directly, not wrapped in a Bundle.
 
-<Alert size="slim">**Note:** An application can access data only for the enrollee who authorized it. The FHIR ID in a request must match that enrollee. A request with an unauthorized FHIR ID returns an error, not another enrollee's records.</Alert>
+<Alert size="slim">**Note:** An application can access data only for the enrollee who authorized it. The Resource ID in a request must match that enrollee. A request with an unauthorized Resource ID returns an error, not another enrollee's records.</Alert>
 
 <Alert size="slim" variant="success">**Tip:** ExplanationOfBenefit (EOB) bundles can be large: some enrollees have hundreds of claims. [Handling pagination](/api-documentation/handling-pagination/) explains how to retrieve all pages.</Alert>
 
