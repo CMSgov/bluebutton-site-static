@@ -60,7 +60,7 @@ The v3 endpoint *structure* is unchanged. That is, all v2 endpoints have a v3 an
 * `/v3/fhir/ExplanationOfBenefit`
 * `/v3/fhir/metadata`
 * `/v3/connect/userinfo`
-* **NEW:** `/v3/fhir/Patient/{patient}/$generate-insurance-card`
+* **NEW:** `/v3/fhir/Patient/$generate-insurance-card`
 
 In terms of structure, under v3, Blue Button adds a new endpoint that provides a [CARIN for Digital Insurance Card](https://hl7.org/fhir/us/insurance-card/STU1.1/) (C4DIC) bundle, described later in this document under **CARIN for Digital Insurance Card (C4DIC) data endpoint**. Note that the shape of the data returned from v3 endpoints changes in several critical ways, so even if the URLs look familiar, developers will need to address differences in the FHIR data returned under v3.
 
@@ -99,9 +99,9 @@ Any v3 token where the enrollee has opted out of sharing substance use data cann
 
 **What this means for your app**: If your application uses v2 EOB endpoints with tokens obtained through the v3 auth flow, check whether the enrollee has opted out of substance use data sharing. If they have, EOB requests on v2 will fail. We recommend migrating EOB data retrieval to the v3 endpoint to fully support enrollee preferences.
 
-### 3. FHIR IDs in v2 and v3
+### 3. Resource IDs in v2 and v3
 
-FHIR IDs for Patient resources will differ between v2 and v3. In v2, the FHIR ID was a construct of the CMS Chronic Conditions Warehouse (CCW), the upstream data provider for v2. In v3, data is sourced from the Integrated Data Repository (IDR). Review the [New Patient Management](#new-patient-id-management) section for additional details.
+Resource IDs for Patient resources will differ between v2 and v3. In v2, the Resource ID was a construct of the CMS Chronic Conditions Warehouse (CCW), the upstream data provider for v2. In v3, data is sourced from the Integrated Data Repository (IDR). Review the [New Patient Management](#new-patient-id-management) section for additional details.
 
 If your resource requests use the Patient `id` value, either in the path or as a query parameter, make sure you:
 
@@ -133,7 +133,7 @@ Additionally, in v3, patients can opt in to share substance use information for 
 
 ### 5. CARIN for Digital Insurance Card (C4DIC) data endpoint
 
-In v3, a new endpoint, `/v3/fhir/Patient/{patient}/$generate-insurance-card`, will be available. This will allow developers to surface digital proof of Medicare coverage to enrollees, providing details on the types of coverage available.
+In v3, a new endpoint, `/v3/fhir/Patient/$generate-insurance-card`, will be available. This will allow developers to surface digital proof of Medicare coverage to enrollees, providing details on the types of coverage available.
 
 This endpoint references the [CARIN Digital Insurance Card Implementation Guide](https://build.fhir.org/ig/HL7/carin-digital-insurance-card/). It returns a bundle that includes patient and coverage resources conformant to the Digital Insurance Guide profile. An example of this may be found in the [Blue Button Swagger resource](https://sandbox.bluebutton.cms.gov/docs/openapi#/v3/listDigitalInsuranceCard_v3)
 
@@ -319,12 +319,12 @@ GET ExplanationOfBenefit?profile=https://bluebutton.cms.gov/fhir/StructureDefini
 
 ### Widespread availability of partially adjudicated claims (PAC) data
 
-v3 enables greater availability of non-Final Action claim elements and greater interoperability with adjudicated claims than in v2. They are represented using the `ExplanationOfBenefit` resource and are profiled to the CARIN Blue Button 2.1.0 profiles. Partially adjudicated claims data is located in the Shared Systems database. More information about [how to query this data](#how-to-use-shared-systems-data).
+v3 gives you access to partially adjudicated claims (PAC) data from the Shared Systems database. PACs are represented using the `ExplanationOfBenefit` resource and are profiled to the CARIN Blue Button 2.1.0 profiles. More information about [how to query this data](#how-to-use-shared-systems-data).
 
-Disclaimers for non-Final Action claims:
+Disclaimers for partially adjudicated claims:
 
-* Claims with outcome = partial **may contain nonsensical values in coded elements**, such as invalid CPT/HCPCS codes and invalid diagnosis codes, due to their non-finalized nature. This is more likely in claims with a claim type code of 1XXX. You can use `ExplanationOfBenefit.outcome` to determine a claim's processing stage.
-* **Not all fields are available in non-Final Action claims**. Most of these relate to benefit balance information that isn't available until a claim has been fully adjudicated. Ongoing work is improving parity between Shared Systems data and the National Claims History.
+* Claims with `outcome` = `partial` **may contain nonsensical values in coded elements**, such as invalid CPT/HCPCS codes and invalid diagnosis codes, due to their non-finalized nature. This is more likely in claims with a claim type code of 1XXX. You can use `ExplanationOfBenefit.outcome` to determine a claim's processing stage.
+* **Not all fields are available in partially adjudicated claims**. Most of these relate to benefit balance information that isn't available until a claim has been fully adjudicated. Ongoing work is improving parity between Shared Systems data and the National Claims History.
 
 #### How to use Shared Systems data
 
@@ -459,7 +459,7 @@ What this enables for your application:
 #### How it works
 
 1. A provider submits a claim to Medicare.
-2. The claim is picked up by the relevant Shared System (FISS, MCS, or VMS) and becomes available in Blue Button v3, tagged `SharedSystem`, with `outcome=partial` or `outcome=complete`, depending on processing status.
+2. The claim is picked up by the relevant Shared System (FISS, MCS, or VMS) and becomes available in Blue Button v3, tagged `SharedSystem`, with `outcome` = `partial` or `complete`, depending on processing status.
 3. As the claim is adjusted or finalized, the Shared Systems record updates in place — your application should expect to see the same claim change over time (see [Claim Control Numbers](#claim-control-numbers-in-v3), for how to track this).
 4. Once the claim is fully adjudicated, it also appears in the National Claims History (NCH) source, tagged NationalClaimsHistory.
 
@@ -507,7 +507,7 @@ Syntax (just one):
 You can combine these with other search parameters.
 
 
-<Alert size="slim" variant="info">**Note:** Because NCH claims load only weekly, filtering for non-fully adjudicated claims may result in partial claims. It is a best practice to avoid searching using outcome=partial by itself to avoid missing claims.</Alert>
+<Alert size="slim" variant="info">**Note:** Because NCH claims load only weekly, filtering for non-fully adjudicated claims may result in partial claims. It is a best practice to avoid searching using `outcome=partial` by itself to avoid missing claims.</Alert>
 
 #### Final Action
 

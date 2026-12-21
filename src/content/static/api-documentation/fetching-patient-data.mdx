@@ -6,7 +6,7 @@ sortOrder: 3
 ---
 ## Scope of Access
 
-Applications receive permission to access Medicare enrollee data on a per-user basis. Blue Button updates enrollee data from weekly to six times a week, depending on the resource and claim type. For the schedule for each resource, refer to [Data freshness](/data/#data-freshness) on the Data overview page. Access starts when each enrollee approves it through the Blue Button API's authorization flow. 
+Applications receive permission to access Medicare enrollee data on a per-user basis. Blue Button data is updated weekly at the minimum. Depending on the resource and claim type, it could be updated multiple times per week. For the schedule for each resource, refer to [Data freshness](/data/#data-freshness) on the Data overview page. Access starts when each enrollee approves it through the Blue Button API's authorization flow.
 
 ## Duration of Access
 
@@ -71,83 +71,13 @@ Use the following fields to work with the response:
 
 Read operations with an ID (`/Patient/-9985028219431`) return a single resource directly, not wrapped in a Bundle.
 
-<Alert size="slim">**Note:** An application can access data only for the enrollee who authorized it. The FHIR ID in a request must match that enrollee. A request with an unauthorized FHIR ID returns an error, not another enrollee's records.</Alert>
+<Alert size="slim">**Note:** An application can access data only for the enrollee who authorized it. The Resource ID in a request must match that enrollee. A request with an unauthorized Resource ID returns an error, not another enrollee's records. Refer to [Identifiers](/data/identifiers/) for the difference between a Resource ID and an identifier, and for how to [select the current Medicare Beneficiary ID (MBI)](/data/identifiers/#working-with-multiple-identifiers) when a Patient resource has more than one.</Alert>
 
 <Alert size="slim" variant="success">**Tip:** ExplanationOfBenefit (EOB) bundles can be large: some enrollees have hundreds of claims. [Handling pagination](/api-documentation/handling-pagination/) explains how to retrieve all pages.</Alert>
 
-## Working with identifiers 
-
-In FHIR, the `Resource.id` element (the resource ID) and the `identifier` attribute are easy to confuse.
-
-* **Resource ID:** In the Blue Button API, the resource ID is an internal identifier from Blue Button's source database. It labels the resource within the system, appearing in the resource's `id` element and in read URLs such as `/Patient/-9985028219431`, and carries no meaning outside Blue Button. Blue Button guarantees that the Resource ID is unique to a particular resource and always a single value.  
-* **Identifier:** The identifier attribute typically provides identifiers used outside FHIR. In the Blue Button API, the `Patient.identifier` attribute provides the [Medicare Beneficiary ID (MBI)](https://www.cms.gov/medicare/new-medicare-card). The MBI is the number on an enrollee's Medicare card.
-
-In FHIR, the identifier attribute is a list element that could supply multiple identifiers. Use [discriminators](https://www.hl7.org/fhir/R4/profiling.html#discriminator) to distinguish between the entries and select the desired identifier.
-
-For example, discriminators can select the current MBI from a Patient resource (CMS sometimes issues enrollees new or replacement MBIs in situations such as identity theft). In the Patient resource snippet below, the list includes two identifiers. Use the following discriminators to select the current MBI:
-
-* `identifier.system` = `http://hl7.org/fhir/sid/us-mbi` (ensures that the entry is an MBI)  
-* `identifier.type.coding[n].extension.valueCoding.code` = `current`
-
-Patient identifier example:
-
-```json
-{
-  "identifier": [
-    {
-      "system": "http://hl7.org/fhir/sid/us-mbi",
-      "type": {
-        "coding": [
-          {
-            "code": "MC",
-            "extension": [
-              {
-                "url": "https://bluebutton.cms.gov/resources/codesystem/identifier-currency",
-                "valueCoding": {
-                  "code": "current"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "value": "<CURRENT_MBI_HERE>"
-    },
-    {
-      "system": "http://hl7.org/fhir/sid/us-mbi",
-      "type": {
-        "coding": [
-          {
-            "code": "MC",
-            "extension": [
-              {
-                "url": "https://bluebutton.cms.gov/resources/codesystem/identifier-currency",
-                "valueCoding": {
-                  "code": "historic"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "value": "<HISTORIC_MBI_HERE>"
-    }
-  ]
-}
-```
-
-Example [FHIRPath expression](https://hl7.org/fhir/R4/fhirpath.html) for extracting the current MBI:
-
-```
-Patient.identifier
-  .where(type.coding.extension('https://bluebutton.cms.gov/resources/codesystem/identifier-currency').valueCoding.code='current')
-  .where(system='http://hl7.org/fhir/sid/us-mbi')
-  .value
-```
-
 ## Working with references
 
-A FHIR reference connects one resource to another, such as an EOB pointing to its patient or its provider. The Blue Button API uses two kinds: [literal references](https://www.hl7.org/fhir/R4/references.html#literal), which give the location of the target as a URL, and [logical references](https://www.hl7.org/fhir/R4/references.html#logical), which identify the target by an identifier used outside FHIR, such as a provider's National Provider Identifier (NPI), instead of a URL. The API also uses [contained resources](https://www.hl7.org/fhir/R4/references.html#contained), a kind of literal reference to a resource inside the same resource, described below.
+A FHIR reference connects one resource to another, such as an EOB pointing to its patient or its provider. The Blue Button API uses two kinds: [literal references](https://www.hl7.org/fhir/R4/references.html#literal), which give the location of the target as a URL, and [logical references](https://www.hl7.org/fhir/R4/references.html#logical), which identify the target by an [identifier used outside FHIR](/data/identifiers/), such as a provider's National Provider Identifier (NPI), instead of a URL. The API also uses [contained resources](https://www.hl7.org/fhir/R4/references.html#contained), a kind of literal reference to a resource inside the same resource, described below.
 
 ### Literal references
 
@@ -205,7 +135,7 @@ Contained resource example:
 
 ### Logical references
 
-[Logical references](https://www.hl7.org/fhir/R4/references.html#logical) usually provide an identifier used outside FHIR, such as an NPI, rather than a URL to an endpoint or a contained resource.
+[Logical references](https://www.hl7.org/fhir/R4/references.html#logical) usually provide an [identifier used outside FHIR](/data/identifiers/), such as an NPI, rather than a URL to an endpoint or a contained resource.
 
 In the example below, the `Eob.careTeam.provider` attribute contains a reference to the [National Provider Identifier (NPI)](https://npiregistry.cms.hhs.gov/) for the practitioner. (Note: The Blue Button API does not support a `/Practitioner` endpoint.)
 
@@ -236,7 +166,7 @@ Logical reference example:
 
 ## Extensions and SupportingInfo 
 
-The Blue Button API supplies many data points using [FHIR extensions](https://www.hl7.org/fhir/R4/extensibility.html). Extensions are information that is not part of the basic definition of the FHIR resource. They’re often very specific to a use case or situation. For example, the Blue Button API uses extensions to provide Medicare-specific data points that the standard FHIR specification does not include.
+The Blue Button API supplies many data points using [FHIR extensions](https://www.hl7.org/fhir/R4/extensibility.html). Extensions are information that is not part of the basic definition of the FHIR resource. They're often very specific to a use case or situation. For example, the Blue Button API uses extensions to provide Medicare-specific data points that the standard FHIR specification does not include.
 
 All Blue Button API resources include extensions. Extensions are like a key-value list, where the extension URL is the key. In an extension, FHIR defines the value attribute as [a Choice of Types](https://www.hl7.org/fhir/R4/formats.html#choice), and the data type depends on the extension's definition.
 
@@ -399,7 +329,7 @@ Every `ExplanationOfBenefit` carries metadata that describes where the claim cam
 
 ### _tag
 
-Blue Button supports two tag systems, System-Type and Final-Action. Send each in token format (e.g., `system|code`). Blue Button supports both AND and OR operations.
+Blue Button supports two tag systems, `System-Type` and `Final-Action`. Send each in token format (e.g., `system|code`). Blue Button supports both AND and OR operations.
 
 | Tag | What it returns |
 | :---- | :---- |
@@ -409,7 +339,7 @@ Blue Button supports two tag systems, System-Type and Final-Action. Send each in
 | `https://bluebutton.cms.gov/fhir/CodeSystem/Final-Action\|FinalAction` | Claims with Final Action status. (Note: While this tag exists, Blue Button does not recommend it for filtering claims by processing status. Use `ExplanationOfBenefit.outcome` instead.) |
 | `https://bluebutton.cms.gov/fhir/CodeSystem/Final-Action\|NotFinalAction` | Claims **without** Final Action status. (Note: While this tag exists, Blue Button does not recommend it for filtering claims by processing status. Use `ExplanationOfBenefit.outcome` instead.) |
 
-The System-Type tags are a shorthand for groups of sources. For example, `SharedSystem` covers `FISS`, `MCS` and `VMS`.
+The `System-Type` tags are a shorthand for groups of sources. For example, `SharedSystem` covers `FISS`, `MCS` and `VMS`.
 
 ### _security
 
@@ -426,10 +356,10 @@ Medicare takes weeks to fully process (adjudicate) a claim. Partially adjudicate
 
 PAC data uses the same `ExplanationOfBenefit` resource as every other claim, profiled to CARIN Blue Button 2.1.0. It differs from fully adjudicated claims in four ways:
 
-* **Source:** PAC claims come from the Shared Systems (FISS, MCS and VMS). Fully adjudicated claims come from the National Claims History (NCH).
-* **Status:** PAC claims can have `ExplanationOfBenefit.outcome` = `partial`. Fully adjudicated claims always have `outcome` = `complete`.
-* **Changes:** A PAC claim updates in place as it is adjusted or finalized.
-* **Completeness:** PAC claims can have missing or invalid values (refer to [Disclaimers for non-Final Action claims](#disclaimers-for-non-final-action-claims)).
+* **Source:** PACs come from the Shared Systems (FISS, MCS and VMS). Fully adjudicated claims come from the National Claims History (NCH).
+* **Status:** PACs can have `ExplanationOfBenefit.outcome` = `partial`. Fully adjudicated claims always have `outcome` = `complete`.
+* **Changes:** A PAC updates in place as it is adjusted or finalized.
+* **Completeness:** PACs can have missing or invalid values (refer to [Disclaimers for partially adjudicated claims](#disclaimers-for-partially-adjudicated-claims)).
 
 PAC data exists only for Part A and B claims. Part D claims come from DDPS and are available only once fully adjudicated, so do not build logic that expects a partial Part D claim. For an overview of PAC data in v3, refer to [Widespread availability of partially adjudicated claims (PAC) data](/data/#widespread-availability-of-partially-adjudicated-claims-pac-data) on the Data overview page.
 
@@ -442,7 +372,7 @@ PAC data exists only for Part A and B claims. Part D claims come from DDPS and a
 
 ### Retrieve partially adjudicated claims
 
-Without any filters, Blue Button returns Part A and B claims from the National Claims History (NCH) and Part D claims from the Drug Data Processing System (DDPS). It does not return claims from the Shared Systems by default, so an unfiltered `ExplanationOfBenefit` response does not include PAC claims. To retrieve only claims from the Shared Systems, filter on the source system with `_tag` or `_source` (refer to [Filtering claims by metadata](#filtering-claims-by-metadata)):
+Without any filters, Blue Button returns Part A and B claims from the National Claims History (NCH) and Part D claims from the Drug Data Processing System (DDPS). It does not return claims from the Shared Systems by default, so an unfiltered `ExplanationOfBenefit` response does not include PACs. To retrieve only claims from the Shared Systems, filter on the source system with `_tag` or `_source` (refer to [Filtering claims by metadata](#filtering-claims-by-metadata)):
 
 ```
 GET /v3/fhir/ExplanationOfBenefit?_tag=https://bluebutton.cms.gov/fhir/CodeSystem/System-Type|SharedSystem
@@ -473,16 +403,16 @@ GET /v3/fhir/ExplanationOfBenefit?_tag=https://bluebutton.cms.gov/fhir/CodeSyste
 
 Do not search with `outcome=partial` alone. NCH claims load only weekly, so a claim can finish processing in the Shared Systems before its final version appears in the National Claims History. Filtering on `partial` by itself can miss claims.
 
-Do not rely on the `Final-Action` tag to determine processing status. Final Action does not always match the processing stage of a claim.
+<Alert size="slim">**Note:** Do not rely on the `Final-Action` tag from NCH to determine processing status. `Final-Action` does not always match the processing stage of a claim.</Alert>
 
 ### Handle claims that change
 
 Blue Button returns only the latest version of a claim from each source, so older, superseded versions of an in-progress claim do not appear. Blue Button does not deduplicate across sources. After a claim is fully adjudicated, an application can receive two `ExplanationOfBenefit` resources for it: one from the Shared Systems and one from the National Claims History. To match them, compare the claim control number in `ExplanationOfBenefit.identifier`. For details, refer to [Deduplicating claims and identifying duplicates](/api-documentation/v3-migration-guide/#deduplicating-claims-and-identifying-duplicates) in the v3 migration guide.
 
-### Disclaimers for non-Final Action claims
+### Disclaimers for partially adjudicated claims
 
-* Claims with outcome = partial **may contain nonsensical values in coded elements**, such as invalid CPT/HCPCS codes and invalid diagnosis codes, due to their non-finalized nature. This is more likely in claims with a claim type code of 1XXX. Use `ExplanationOfBenefit.outcome` to determine the processing stage of a claim.  
-* **Not all fields are available in non-Final Action claims**. Most of these relate to benefit balance information that isn't available until a claim finishes adjudication. Ongoing work is improving parity between data from the Shared Systems and the National Claims History. 
+* Claims with `outcome` = `partial` **may contain nonsensical values in coded elements**, such as invalid CPT/HCPCS codes and invalid diagnosis codes, due to their non-finalized nature. This is more likely in claims with a claim type code of 1XXX. Use `ExplanationOfBenefit.outcome` to determine the processing stage of a claim.  
+* **Not all fields are available in partially adjudicated claims**. Most of these relate to benefit balance information that isn't available until a claim finishes adjudication. Ongoing work is improving parity between data from the Shared Systems and the National Claims History. 
 
 ## Working with digital insurance card data 
 

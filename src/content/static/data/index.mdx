@@ -4,7 +4,6 @@ seo:
   description: "Help developers understand what the Blue Button API offers and what data is available"
 sortOrder: 1
 ---
-This section helps you decode the values in API responses: what the codes mean, what the identifiers represent, and where to look things up.
 
 ## What data Blue Button serves
 
@@ -37,10 +36,10 @@ Use the `_lastUpdated` to fetch only records that changed since your last sync.
 
 v3 enables greater availability of non-Final Action claim elements and greater interoperability with adjudicated claims than in v2. They are represented using the ExplanationOfBenefit resource and are profiled to the CARIN Blue Button 2.1.0 profiles.
 
-Disclaimers for non-Final Action claims:
+Disclaimers for partially adjudicated claims:
 
-* Claims with outcome = partial may contain nonsensical values in coded elements, such as invalid Current Procedural Terminology (CPT) or Healthcare Common Procedure Coding System (HCPCS) codes and invalid diagnosis codes, due to their non-finalized nature. This is more likely in claims with a claim type code of 1XXX. `ExplanationOfBenefit.outcome` can be used to determine the processing stage of a claim.
-* Not all fields are available in non-Final Action claims. Most of these relate to benefit balance information that isn't available until a claim has been fully adjudicated. There is ongoing work to improve parity between data from the Shared Systems and the National Claims History.
+* Claims with `outcome` = `partial` may contain invalid values in coded elements, such as invalid CPT, HCPCS, or diagnosis codes, because the claim hasn't finished processing. This is more common for claims with a claim type code of 1XXX. Check ExplanationOfBenefit.outcome to find a claim's processing stage.
+* Not all fields are available in partially adjudicated claims. Most of the missing fields relate to benefit balance information, which isn't available until a claim fully adjudicates. CMS is working to close this gap between Shared Systems data and National Claims History data.
 
 
 ## FHIR resources
