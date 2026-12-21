@@ -71,83 +71,13 @@ Use the following fields to work with the response:
 
 Read operations with an ID (`/Patient/-9985028219431`) return a single resource directly, not wrapped in a Bundle.
 
-<Alert size="slim">**Note:** An application can access data only for the enrollee who authorized it. The Resource ID in a request must match that enrollee. A request with an unauthorized Resource ID returns an error, not another enrollee's records.</Alert>
+<Alert size="slim">**Note:** An application can access data only for the enrollee who authorized it. The Resource ID in a request must match that enrollee. A request with an unauthorized Resource ID returns an error, not another enrollee's records. Refer to [Identifiers](/data/identifiers/) for the difference between a Resource ID and an identifier, and for how to [select the current Medicare Beneficiary ID (MBI)](/data/identifiers/#working-with-multiple-identifiers) when a Patient resource has more than one.</Alert>
 
 <Alert size="slim" variant="success">**Tip:** ExplanationOfBenefit (EOB) bundles can be large: some enrollees have hundreds of claims. [Handling pagination](/api-documentation/handling-pagination/) explains how to retrieve all pages.</Alert>
 
-## Working with identifiers 
-
-In FHIR, the `Resource.id` element (the Resource ID) and the `identifier` attribute are easy to confuse.
-
-* **Resource ID:** In the Blue Button API, the Resource ID is an internal identifier from Blue Button's source database. It labels the resource within the system, appearing in the resource's `id` element and in read URLs such as `/Patient/-9985028219431`, and carries no meaning outside Blue Button. Blue Button guarantees that the Resource ID is unique to a particular resource and always a single value.  
-* **Identifier:** The identifier attribute typically provides identifiers used outside FHIR. In the Blue Button API, the `Patient.identifier` attribute provides the [Medicare Beneficiary ID (MBI)](https://www.cms.gov/medicare/new-medicare-card). The MBI is the number on an enrollee's Medicare card.
-
-In FHIR, the identifier attribute is a list element that could supply multiple identifiers. Use [discriminators](https://www.hl7.org/fhir/R4/profiling.html#discriminator) to distinguish between the entries and select the desired identifier.
-
-For example, discriminators can select the current MBI from a Patient resource (CMS sometimes issues enrollees new or replacement MBIs in situations such as identity theft). In the Patient resource snippet below, the list includes two identifiers. Use the following discriminators to select the current MBI:
-
-* `identifier.system` = `http://hl7.org/fhir/sid/us-mbi` (ensures that the entry is an MBI)  
-* `identifier.type.coding[n].extension.valueCoding.code` = `current`
-
-Patient identifier example:
-
-```json
-{
-  "identifier": [
-    {
-      "system": "http://hl7.org/fhir/sid/us-mbi",
-      "type": {
-        "coding": [
-          {
-            "code": "MC",
-            "extension": [
-              {
-                "url": "https://bluebutton.cms.gov/resources/codesystem/identifier-currency",
-                "valueCoding": {
-                  "code": "current"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "value": "<CURRENT_MBI_HERE>"
-    },
-    {
-      "system": "http://hl7.org/fhir/sid/us-mbi",
-      "type": {
-        "coding": [
-          {
-            "code": "MC",
-            "extension": [
-              {
-                "url": "https://bluebutton.cms.gov/resources/codesystem/identifier-currency",
-                "valueCoding": {
-                  "code": "historic"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "value": "<HISTORIC_MBI_HERE>"
-    }
-  ]
-}
-```
-
-Example [FHIRPath expression](https://hl7.org/fhir/R4/fhirpath.html) for extracting the current MBI:
-
-```
-Patient.identifier
-  .where(type.coding.extension('https://bluebutton.cms.gov/resources/codesystem/identifier-currency').valueCoding.code='current')
-  .where(system='http://hl7.org/fhir/sid/us-mbi')
-  .value
-```
-
 ## Working with references
 
-A FHIR reference connects one resource to another, such as an EOB pointing to its patient or its provider. The Blue Button API uses two kinds: [literal references](https://www.hl7.org/fhir/R4/references.html#literal), which give the location of the target as a URL, and [logical references](https://www.hl7.org/fhir/R4/references.html#logical), which identify the target by an identifier used outside FHIR, such as a provider's National Provider Identifier (NPI), instead of a URL. The API also uses [contained resources](https://www.hl7.org/fhir/R4/references.html#contained), a kind of literal reference to a resource inside the same resource, described below.
+A FHIR reference connects one resource to another, such as an EOB pointing to its patient or its provider. The Blue Button API uses two kinds: [literal references](https://www.hl7.org/fhir/R4/references.html#literal), which give the location of the target as a URL, and [logical references](https://www.hl7.org/fhir/R4/references.html#logical), which identify the target by an [identifier used outside FHIR](/data/identifiers/), such as a provider's National Provider Identifier (NPI), instead of a URL. The API also uses [contained resources](https://www.hl7.org/fhir/R4/references.html#contained), a kind of literal reference to a resource inside the same resource, described below.
 
 ### Literal references
 
@@ -205,7 +135,7 @@ Contained resource example:
 
 ### Logical references
 
-[Logical references](https://www.hl7.org/fhir/R4/references.html#logical) usually provide an identifier used outside FHIR, such as an NPI, rather than a URL to an endpoint or a contained resource.
+[Logical references](https://www.hl7.org/fhir/R4/references.html#logical) usually provide an [identifier used outside FHIR](/data/identifiers/), such as an NPI, rather than a URL to an endpoint or a contained resource.
 
 In the example below, the `Eob.careTeam.provider` attribute contains a reference to the [National Provider Identifier (NPI)](https://npiregistry.cms.hhs.gov/) for the practitioner. (Note: The Blue Button API does not support a `/Practitioner` endpoint.)
 
