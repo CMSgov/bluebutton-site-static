@@ -50,6 +50,8 @@ A request to `/ExplanationOfBenefit` returns a Bundle of claims. A Bundle is a F
 }
 ```
 
+The response is paginated: 10 claims per page by default. [Handling pagination](/api-documentation/handling-pagination/) explains how to retrieve the other pages.
+
 ## Reading line items 
 
 Each claim has an `item` array, with one entry (a line item) per service or product. A doctor visit might have one item; a hospital stay could have dozens.
