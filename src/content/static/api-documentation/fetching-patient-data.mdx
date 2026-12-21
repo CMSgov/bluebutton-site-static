@@ -6,7 +6,7 @@ sortOrder: 5.1
 ---
 ## Scope of Access
 
-Applications receive permission to access Medicare enrollee data on a per-user basis. Blue Button updates enrollee data from weekly to six times a week, depending on the resource and claim type. For the schedule for each resource, refer to [Data freshness](/data/#data-freshness) on the Data overview page. Access starts when each enrollee approves it through the Blue Button API's authorization flow. 
+Applications receive permission to access Medicare enrollee data on a per-user basis. Blue Button data is updated weekly at the minimum. Depending on the resource and claim type, it could be updated multiple times per week. For the schedule for each resource, refer to [Data freshness](/data/#data-freshness) on the Data overview page. Access starts when each enrollee approves it through the Blue Button API's authorization flow.
 
 ## Duration of Access
 
@@ -236,7 +236,7 @@ Logical reference example:
 
 ## Extensions and SupportingInfo 
 
-The Blue Button API supplies many data points using [FHIR extensions](https://www.hl7.org/fhir/R4/extensibility.html). Extensions are information that is not part of the basic definition of the FHIR resource. They’re often very specific to a use case or situation. For example, the Blue Button API uses extensions to provide Medicare-specific data points that the standard FHIR specification does not include.
+The Blue Button API supplies many data points using [FHIR extensions](https://www.hl7.org/fhir/R4/extensibility.html). Extensions are information that is not part of the basic definition of the FHIR resource. They're often very specific to a use case or situation. For example, the Blue Button API uses extensions to provide Medicare-specific data points that the standard FHIR specification does not include.
 
 All Blue Button API resources include extensions. Extensions are like a key-value list, where the extension URL is the key. In an extension, FHIR defines the value attribute as [a Choice of Types](https://www.hl7.org/fhir/R4/formats.html#choice), and the data type depends on the extension's definition.
 
