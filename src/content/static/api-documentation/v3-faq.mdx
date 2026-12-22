@@ -33,15 +33,15 @@ The following key reference resources support migrating to v3:
 
 ### Is v3 backward compatible?
 
-Blue Button v3 is backward compatible at the API level; replace /v2/ or /v1/ with /v3/ in requests to call v3 of the API. Existing v1/v2 tokens will continue to work with v3 in most scenarios. Refer to the migration guide section [Resource IDs in v2 and v3](/api-documentation/v3-migration-guide/#3-resource-ids-in-v2-and-v3) for specific details about how tokens work across versions.
+Blue Button v3 is backward compatible at the API level; replace `/v2/` or `/v1/` with `/v3/` in requests to call v3 of the API. Existing v1/v2 tokens will continue to work with v3 in most scenarios. Refer to the migration guide section [Resource IDs in v2 and v3](/api-documentation/v3-migration-guide/#3-resource-ids-in-v2-and-v3) for specific details about how tokens work across versions.
 
 Patient Resource IDs differ between v1/v2 and v3, so apps migrating to v3 must map them. The MBI is the same in every version and can serve as the key. Blue Button recommends testing in the sandbox before migrating a production app.
 
 ### How does a v2 identifier map to a v3 identifier?
 
-The Medicare Beneficiary Identifier (MBI) is consistent between v2 and v3 Patient resources; however, other identifiers and the Patient Resource ID are different between v2 and v3. The access token response includes the Patient Resource ID in its `patient` field. The ID matches the endpoint the application calls: `/v2/o/token/` returns the v2 ID and `/v3/o/token/` returns the v3 ID.
+The Medicare Beneficiary Identifier (MBI) is consistent between v2 and v3 `Patient` resources; however, other identifiers and the `Patient` Resource ID are different between v2 and v3. The access token response includes the `Patient` Resource ID in its `patient` field. The ID matches the endpoint the application calls: `/v2/o/token/` returns the v2 ID and `/v3/o/token/` returns the v3 ID.
 
-In rare cases, for example, if someone reports fraud on an enrollee's account, Blue Button may issue a new identifier. When this happens, the latest token contains the correct identifier, and Patient responses using that token include a link to the previous identifier.
+In rare cases, for example, if someone reports fraud on an enrollee's account, Blue Button may issue a new identifier. When this happens, the latest token contains the correct identifier, and `Patient` responses using that token include a link to the previous identifier.
 
 ### In what scenarios will tokens not work across v1/v2 and v3?
 
