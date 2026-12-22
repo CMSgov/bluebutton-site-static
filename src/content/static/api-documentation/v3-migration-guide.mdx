@@ -309,7 +309,7 @@ The profiles will **not** require canonicals (e.g., versions), but they *may* be
 | Institutional Inpatient | `https://hl7.org/fhir/us/carin-bb/StructureDefinition/C4BB-ExplanationOfBenefit-Inpatient-Institutional-Basis` | `https://hl7.org/fhir/us/carin-bb/StructureDefinition/C4BB-ExplanationOfBenefit-Inpatient-Institutional` | `https://bluebutton.cms.gov/fhir/StructureDefinition/CMS-ExplanationOfBenefit-Institutional-Inpatient` |
 | Institutional Outpatient | `https://hl7.org/fhir/us/carin-bb/StructureDefinition/C4BB-ExplanationOfBenefit-Outpatient-Institutional-Basis` | `https://hl7.org/fhir/us/carin-bb/StructureDefinition/C4BB-ExplanationOfBenefit-Outpatient-Institutional` | `https://bluebutton.cms.gov/fhir/StructureDefinition/CMS-ExplanationOfBenefit-Institutional-Outpatient` |
 
-OR syntax in FHIR uses commas. To query for just CMS institutional inpatient profiled-resources + pharmacy basis profiled resources, one would use the following example query:
+OR syntax in FHIR uses commas. To query for CMS institutional inpatient profiled-resources + pharmacy basis profiled resources, one would use the following example query:
 
 ```http
 GET ExplanationOfBenefit?profile=https://bluebutton.cms.gov/fhir/StructureDefinition/CMS-ExplanationOfBenefit-Institutional-Inpatient
