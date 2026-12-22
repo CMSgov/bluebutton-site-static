@@ -51,7 +51,7 @@ curl "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?_offset=10
 
 ## Control page size 
 
-Use count to control how many resources come back per page:
+Use `_count` to control the number of resources per page:
 
 ```bash title="Terminal"
 # Retrieve 50 claims per page (the maximum)
@@ -98,7 +98,7 @@ def fetch_all_claims(base_url, access_token):
     return claims
 ```
 
-For actual production usage, we recommend adding more robust error handling for cases such as disconnections and mid-loop token expirations. Also note that as claims progress through adjudication, they will appear several times, so deduplication is necessary.
+For production use, Blue Button recommends adding more robust error handling for cases such as disconnections and mid-loop token expirations. Also note that as claims progress through adjudication, they appear several times, so deduplication is necessary.
 
 ## Handle data changes during pagination
 
