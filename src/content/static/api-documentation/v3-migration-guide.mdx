@@ -1,7 +1,7 @@
 ---
 title: "v3 Migration Guide"
 seo:
-  description: "Optimize your Blue Button API application with compression, claim type filtering, and lastUpdated queries to improve performance and efficiency"
+  description: "How to migrate from Blue Button API v1 or v2 to v3, and what changes along the way"
 sortOrder: 9
 ---
 
@@ -318,7 +318,7 @@ GET ExplanationOfBenefit?profile=https://bluebutton.cms.gov/fhir/StructureDefini
 
 ### Widespread availability of partially adjudicated claims (PAC) data
 
-v3 gives you access to partially adjudicated claims (PAC) data from the Shared Systems database. PACs are represented using the `ExplanationOfBenefit` resource and are profiled to the CARIN Blue Button 2.1.0 profiles. More information about [how to query this data](#how-to-use-shared-systems-data).
+v3 provides access to partially adjudicated claims (PAC) data from the Shared Systems database. PACs are represented using the `ExplanationOfBenefit` resource and are profiled to the CARIN Blue Button 2.1.0 profiles. Learn [how to query this data](#how-to-use-shared-systems-data).
 
 PAC data can have missing or invalid values and does not include every field. Refer to [Disclaimers for partially adjudicated claims](/api-documentation/fetching-patient-data/#disclaimers-for-partially-adjudicated-claims) for details.
 
