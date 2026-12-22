@@ -356,6 +356,8 @@ Resource returned contains:
 Below is an example of a `Patient.link` element of a surviving `Patient` resource. This illustrates how the current `Patient` resource replaces `Patient/234567891`
 
 ```json
+"resourceType": "Patient",
+"id": "12345",
 "link": [
   {
     "other": {
@@ -372,6 +374,8 @@ On `Patient/234567891`, the following link would be present, indicating `Patient
 
 
 ```json
+"resourceType": "Patient",
+"id": "234567891",
 "link": [
   {
     "other": {
