@@ -101,12 +101,12 @@ Any v3 token where the enrollee has opted out of sharing substance use data cann
 
 ### 3. Resource IDs in v2 and v3
 
-Resource IDs for Patient resources will differ between v2 and v3. In v2, the Resource ID was a construct of the CMS Chronic Conditions Warehouse (CCW), the upstream data provider for v2. In v3, data comes from the Integrated Data Repository (IDR). Review the [New Patient Management](#new-patient-id-management) section for additional details.
+Resource IDs for `Patient` resources will differ between v2 and v3. In v2, the Resource ID was a construct of the CMS Chronic Conditions Warehouse (CCW), the upstream data provider for v2. In v3, data comes from the Integrated Data Repository (IDR). Review the [New `Patient` Management](#new-patient-id-management) section for additional details.
 
 If resource requests use the Patient `id` value, either in the path or as a query parameter, the app must:
 
 1. Issue a token refresh using the v3 token endpoint (`/v3/o/token/`)
-2. Save the patient ID from the Patient resource's `id` field in the token response
+2. Save the patient ID from the `Patient` resource's `id` field in the token response
 3. Use that ID for all subsequent v3 resource requests
 
 Otherwise, requests return errors and the app cannot retrieve data for the enrollee.
@@ -194,7 +194,7 @@ Changes include the element name, description, FHIRPath expressions, and other i
 ##### Patient resource
 
 * Conformance to [C4BB](https://build.fhir.org/ig/HL7/carin-bb/)
-* Dual eligibility status moved from extensions to the Coverage resource
+* Dual eligibility status moved from extensions to the `Coverage` resource
 * "Member Number" now refers to an individual's MBI
 * [Patient merge](#new-in-v3-patient-merge) implemented
 
@@ -202,9 +202,9 @@ Changes include the element name, description, FHIRPath expressions, and other i
 
 * All extensions replaced with FHIR-conformant extensions + proper `CodeSystem` resources
 * Now conform to [C4BB](https://build.fhir.org/ig/HL7/carin-bb/) and US Core 6.1.0.
-* The Part D Coverage resource includes Rx elements from Part D plans
-* Additional Coverage resource for Dual Medicare-Medicaid eligibility status
-* Reference year + reference month concepts deprecated in favor of start and end dates for individual Coverage resources
+* The Part D `Coverage` resource includes Rx elements from Part D plans
+* Additional `Coverage` resource for Dual Medicare-Medicaid eligibility status
+* Reference year + reference month concepts deprecated in favor of start and end dates for individual `Coverage` resources
 * Parts A, B, C, and D share `meta.lastUpdated` values. If it is important to determine which coverage changed, Blue Button recommends parsing the resource as if it were signed using static [canonicalization](https://build.fhir.org/signatures.html#variants).
 
 ##### ExplanationOfBenefit resource
@@ -353,7 +353,7 @@ Resource returned contains:
 
 #### Example of a patient merge
 
-Below is an example of a `Patient.link` element of a surviving Patient resource. This illustrates how the current Patient resource replaces `Patient/234567891`
+Below is an example of a `Patient.link` element of a surviving `Patient` resource. This illustrates how the current `Patient` resource replaces `Patient/234567891`
 
 ```json
 "link": [
