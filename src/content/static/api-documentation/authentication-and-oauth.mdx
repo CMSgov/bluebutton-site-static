@@ -27,7 +27,7 @@ https://sandbox.bluebutton.cms.gov/v3/o/authorize/?client_id=swBu7LWsCnIRfu530qn
 &response_type=code&scope=openid%20profile%20patient%2FPatient.rs%20patient%2FCoverage.rs%20patient%2FExplanationOfBenefit.rs&state=8e896a59f0744a8e93bf2f1f13230be5&code_challenge=Ds-QWGn89NeT5jpmHLPA3z3oy59hOkbA03B1QS13_CY&code_challenge_method=S256
 ```
 
-<Alert> Note: The authorization in the example is started by an `HTTP GET` operation. For [SMART App Launch](https://build.fhir.org/ig/HL7/smart-app-launch/app-launch.html) compliance, `POST`-style authorization is also supported.</Alert>
+<Alert> Note: The example starts the authorization with an `HTTP GET` operation. For [SMART App Launch](https://build.fhir.org/ig/HL7/smart-app-launch/app-launch.html) compliance, Blue Button also supports `POST`-style authorization.</Alert>
 
 ### Authorization parameters
 
@@ -42,7 +42,7 @@ https://sandbox.bluebutton.cms.gov/v3/o/authorize/?client_id=swBu7LWsCnIRfu530qn
 | `code_challenge_method` | Yes | Always `S256` |
 | `lang` | No | `en` (English) or `es` (Spanish) for the authorization screen |
 
-The enrollee logs in at Medicare.gov and sees what data the app is requesting. If the enrollee clicks Share, Blue Button redirects back to the `redirect_uri` with a code and state parameter. For example:
+The enrollee logs in at Medicare.gov and sees what data the app is requesting. If the enrollee clicks Share, Blue Button redirects back to the `redirect_uri` with the `code` and `state` parameters. For example:
 
 ```http
 http://localhost:8080/callback?code=TSjqiZCdJwGyytGjz2GzziPfHTJ6z2&state=YOUR_STATE_VALUE
@@ -58,13 +58,13 @@ The Blue Button user authorization screens are available in English (default) an
 https://sandbox.bluebutton.cms.gov/v3/o/authorize/?lang=es
 ```
 
-* If the `lang` parameter is omitted or is set to a value other than `en` or `es`, the API server next checks the `Accept-Language` HTTP header in the `/authorize` request.
+* If the request omits the `lang` parameter or sets it to a value other than `en` or `es`, the API server next checks the `Accept-Language` HTTP header in the `/authorize` request.
   * If the language settings in an enrollee's web browser list Spanish higher in the preference list than English, the browser automatically includes the correct `Accept-Language` value to request the Spanish-language screens.
 * If the `lang` parameter or `Accept-Language` header does not request English or Spanish, the API server defaults to the English version of the authorization screens.
 
 ## Exchange the code for a token
 
-If the enrollee authorizes the application, the Blue Button API redirects them back to the registered `redirect_uri`. It appends an authorization code and the state parameter that the application sent to the URL.
+If the enrollee authorizes the application, the Blue Button API redirects them back to the registered `redirect_uri`. It appends an authorization code and the `state` parameter that the application sent to the URL.
 
 For example, if the Redirect URI is `http://localhost:8080/testclient/callback`, the Blue Button API redirects with this request:
 
@@ -72,11 +72,11 @@ For example, if the Redirect URI is `http://localhost:8080/testclient/callback`,
 GET http://localhost:8080/testclient/callback?code=TSjqiZCdJwGyytGjz2GzziPfHTJ6z2\&state=8e896a59f0744a8e93bf2f1f13230
 ```
 
-The application should verify that the state parameter returned in the redirect URI matches the state parameter sent in the authorization request [to prevent CSRF](https://www.rfc-editor.org/info/rfc6749/#section-10.12).
+The application should verify that the `state` parameter in the redirect URI matches the `state` parameter it sent in the authorization request [to prevent CSRF](https://www.rfc-editor.org/info/rfc6749/#section-10.12).
 
-The application can now exchange the code provided in the redirected request for an access token.
+The application can now exchange the code from the redirect request for an access token.
 
-To retrieve an access token, `POST` to the Blue Button `/token` endpoint providing the code with the following parameters:
+To retrieve an access token, `POST` to the Blue Button `/token` endpoint with the following parameters:
 
 * `client_id`
 * `client_secret`
@@ -174,7 +174,7 @@ Valid requests to the `/revoke` endpoint will always return a 200 response, rega
 
 ## Expire authenticated user for sandbox testing
 
-For testing in the Blue Button sandbox, use the `/expireauthenticateduser` endpoint. This expires the authorization given by a user.
+For testing in the Blue Button sandbox, use the `/expireauthenticateduser` endpoint. This expires the authorization a user granted.
 
 Use `/expireauthenticateduser` to test application code for the following conditions that produce the same error responses via the API:
 
@@ -182,11 +182,11 @@ Use `/expireauthenticateduser` to test application code for the following condit
 * When a patient revokes access to the application
 * When access granted to a patient's data has expired
 
-POST to the Blue Button API `/expireauthenticateduser` endpoint with the following parameters:
+`POST` to the Blue Button API `/expireauthenticateduser` endpoint with the following parameters:
 
 * `client_id`
 * `client_secret`
-* `patient ID` (patient ID `-20140000000001` is used in the cURL example below)
+* `patient ID` (the cURL example below uses patient ID `-20140000000001`)
 
 ### cURL command
 
@@ -226,10 +226,10 @@ To improve application security, Blue Button requires the use of the [Proof Key 
 There are several reasons to use the PKCE extension:
 
 * Ensures that the application that started the OAuth 2.0 flow is the same one that is finishing it.
-* Mitigates the impact of a compromised Authorization Code by a malicious actor.
+* Mitigates the impact when a malicious actor compromises an authorization code.
 * Follows the [OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/info/rfc9700/#section-2)
 
-PKCE uses a code challenge derived from a `code-verifier`.
+PKCE uses a code challenge that the app derives from a `code_verifier`.
 
 The process works as follows:
 
@@ -282,7 +282,7 @@ Settings:
 
 ### Reused refresh token
 
-A refresh token can be used only once. The following is an example of an error response when attempting to reuse a refresh token:
+An application can use a refresh token only once. The following is an example of an error response when attempting to reuse a refresh token:
 
 Response (unsuccessful with `400` status code):
 
