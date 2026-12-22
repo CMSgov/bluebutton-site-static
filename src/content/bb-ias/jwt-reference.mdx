@@ -5,7 +5,7 @@ seo:
 sortOrder: 4
 ---
 
-This page is a complete specification of all JWT fields required for Blue Button Individual Access Services (BB IAS) authentication. Use it alongside [How to implement with Blue Button Individual Access Services](/bb-ias/how-to-implement-bb-ias/) as a reference while you build and debug your integration.
+This page is a complete specification of all JWT fields required for Blue Button Individual Access Services (BB IAS) authentication. Use it alongside [How to implement with Blue Button Individual Access Services](/bb-ias/how-to-implement-bb-ias/) as a reference while building and debugging an integration.
 
 ## JWT header elements
 
@@ -22,20 +22,20 @@ This page is a complete specification of all JWT fields required for Blue Button
 | `iss` | Required | Must be the application's client ID |
 | `sub` | Required | Must be the application's client ID |
 | `aud` | Required | Must be the Blue Button token endpoint URL |
-| `jti` | Required | A unique identifier (JWT ID) for this token request. Must not be reused. |
+| `jti` | Required | A unique identifier (JWT ID) for this token request. It must be unique per request. |
 | `exp` | Required | Must not be more than 300 seconds from now (SMART requirement) |
-| `extensions` | Required | The `cms_smart` extension is required. Defined below. |
+| `extensions` | Required | Must include the `cms_smart` extension. The next section defines it. |
 
 ## cms_smart extension fields
 
-The `cms_smart` extension is modeled on the `tefca_smart` extension from the [2024 Facilitated FHIR Implementation Guide.](https://rce.sequoiaproject.org/wp-content/uploads/2024/07/SOP-Facilitated-FHIR-Implementation_508-1.pdf)
+Blue Button modeled the `cms_smart` extension on the `tefca_smart` extension from the [2024 Facilitated FHIR Implementation Guide.](https://rce.sequoiaproject.org/wp-content/uploads/2024/07/SOP-Facilitated-FHIR-Implementation_508-1.pdf)
 
 | Element | Optionality | Requirement |
 | :---- | :---- | :---- |
 | `version` | Required | Fixed string value: "`1`" |
 | `purpose_of_use` | Required | Fixed value: "`PATRQT`" |
-| `consent_policy` | Optional | Not defined for initial implementation |
-| `consent_reference` | Optional | Not used for initial implementation |
+| `consent_policy` | Optional | Blue Button does not define this field for the initial implementation |
+| `consent_reference` | Optional | Blue Button does not use this field for the initial implementation |
 | `id_token` | Required | CSP-issued ID token containing identity assertions. Must meet IAL2. |
 
 ## ID token JWT header elements
@@ -48,16 +48,16 @@ The `cms_smart` extension is modeled on the `tefca_smart` extension from the [20
 
 ## ID token JWT claims
 
-<Alert heading="Note" headingAs="p" variant="info" noIcon>Contact your Credential Service Provider (CSP) to confirm that `identity_assurance_level` and `ssn_itin_short` are present on your application before you go to production.</Alert>
+<Alert heading="Note" headingAs="p" variant="info" noIcon>Contact the Credential Service Provider (CSP) to confirm that `identity_assurance_level` and `ssn_itin_short` are present on the application before going to production.</Alert>
 
 | Element | Optionality | Requirement |
 | :---- | :---- | :---- |
 | `iss` | Required | **Production:** Must be `https://api.id.me/oidc` or `https://verified.clearme.com/integrations` <br /> **Lower environments:** Must be `https://api.idmelabs.com/oidc` or `https://verified.clearme.com/integrations` |
-| `sub` | Required | CSP client-specific ID for the beneficiary. Currently not used for matching. |
+| `sub` | Required | CSP client-specific ID for the enrollee. Blue Button does not currently use it for matching. |
 | `aud` | Required | Must be the Blue Button API client ID |
-| `jti` | Required | A unique identifier (JWT ID) for this token. Must not be reused. |
+| `jti` | Required | A unique identifier (JWT ID) for this token. It must be unique per token. |
 | `exp` | Required | Standard JWT expiration |
-| `iat` | Required | Time the token was issued |
+| `iat` | Required | Time the CSP issued the token |
 | `identity_assurance_level` | Required | Must be `IAL2` |
 | `auth_time` | Required | Time the enrollee authenticated with the CSP |
 | `family_name` | Required | Enrollee's last name |
@@ -80,7 +80,7 @@ The Blue Button API accepts ID tokens from these CSPs only:
 
 ## Example decoded JWT
 
-The example below shows a decoded JWT that includes the cms_smart extension. Values shown are illustrative.
+The example below shows a decoded JWT that includes the `cms_smart` extension. The values are illustrative.
 
 ### Header
 
@@ -113,14 +113,14 @@ The example below shows a decoded JWT that includes the cms_smart extension. Val
 
 ## Patient matching field combinations
 
-The Blue Button API uses the following field combinations to match an enrollee to a Medicare record. Your ID token must include the fields for at least one combination.
+The Blue Button API uses the following field combinations to match an enrollee to a Medicare record. The ID token must include the fields for at least one combination.
 
 | Combination | Field 1 | Field 2 | Field 3 | Field 4 |
 | :---- | :---- | :---- | :---- | :---- |
-| Option A | `given_name` | `family_name` | `birthdate` | `address (street)` |
+| Option A | `given_name` | `family_name` | `birthdate` | `address` (street) |
 | Option B | `given_name` | `family_name` | `birthdate` | `ssn_itin_short` |
 | Option C | `given_name` | `birthdate` | MBI | N/A |
 
-<Alert heading="Note" headingAs="p" variant="info" noIcon>MBI (Medicare Beneficiary Identifier) must be present in the ID token for Option C. Confirm with your CSP that MBI is available as a claim on your application.</Alert>
+<Alert heading="Note" headingAs="p" variant="info" noIcon>MBI (Medicare Beneficiary Identifier) must be present in the ID token for Option C. Confirm with the CSP that MBI is available as a claim on the application.</Alert>
 
-*To learn about BB IAS registration or access, read through [How to implement with Blue Button Individual Access Services](/bb-ias/how-to-implement-bb-ias/).*
+*To learn about BB IAS registration or access, refer to [How to implement with Blue Button Individual Access Services](/bb-ias/how-to-implement-bb-ias/).*
