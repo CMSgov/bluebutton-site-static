@@ -2,11 +2,11 @@
 title: 'Fetching patient data'
 seo: 
   description: "Explain to developers how to connect to and work with patient data"
-sortOrder: 3
+sortOrder: 5.1
 ---
 ## Scope of Access
 
-Applications receive permission to access Medicare enrollee data on a per-user basis. Blue Button data is updated weekly at the minimum. Depending on the resource and claim type, it could be updated multiple times per week. For the schedule for each resource, refer to [Data freshness](/data/#data-freshness) on the Data overview page. Access starts when each enrollee approves it through the Blue Button API's authorization flow.
+Applications receive permission to access Medicare enrollee data on a per-user basis. Blue Button updates data at least weekly. Depending on the resource and claim type, updates can occur multiple times per week. For the schedule for each resource, refer to [Data freshness](/data/#data-freshness) on the Data overview page. Access starts when each enrollee approves it through the Blue Button API's authorization flow.
 
 ## Duration of Access
 
@@ -39,7 +39,7 @@ For the full list of endpoints and parameters, refer to the [Swagger docs](https
 
 ## Read the response
 
-Search operations such as `/Patient`, `/ExplanationOfBenefit`, and `/ExplanationOfBenefit?patient=123` return a [FHIR Bundle](https://www.hl7.org/fhir/R4/bundle.html). A Bundle is a container that holds a list of matching resources. Blue Button paginates search results, so each Bundle holds one page of records. Refer to [Handling pagination](/api-documentation/handling-pagination/) for how to navigate through the pages.
+Search operations such as `/Patient`, `/ExplanationOfBenefit`, and `/ExplanationOfBenefit?patient=123` return a [FHIR Bundle](https://www.hl7.org/fhir/R4/bundle.html). A `Bundle` is a container that holds a list of matching resources. Blue Button paginates search results, so each `Bundle` holds one page of records. Refer to [Handling pagination](/api-documentation/handling-pagination/) for how to navigate through the pages.
 
 ```json
 {
@@ -69,11 +69,11 @@ Use the following fields to work with the response:
 * `entry`: the list of matching resources. Loop through this list to retrieve each resource. Blue Button paginates results; the default page size is 10 resources.  
 * `entry[].resource`: each matching resource, in full
 
-Read operations with an ID (`/Patient/-9985028219431`) return a single resource directly, not wrapped in a Bundle.
+Read operations with an ID (`/Patient/-9985028219431`) return a single resource directly, not wrapped in a `Bundle`.
 
-<Alert size="slim">**Note:** An application can access data only for the enrollee who authorized it. The Resource ID in a request must match that enrollee. A request with an unauthorized Resource ID returns an error, not another enrollee's records. Refer to [Identifiers](/data/identifiers/) for the difference between a Resource ID and an identifier, and for how to [select the current Medicare Beneficiary ID (MBI)](/data/identifiers/#working-with-multiple-identifiers) when a Patient resource has more than one.</Alert>
+<Alert size="slim">**Note:** An application can access data only for the enrollee who authorized it. The Resource ID in a request must match that enrollee. A request with an unauthorized Resource ID returns an error, not another enrollee's records. Refer to [Identifiers](/data/identifiers/) for the difference between a Resource ID and an identifier, and for how to [select the current Medicare Beneficiary ID (MBI)](/data/identifiers/#working-with-multiple-identifiers) when a `Patient` resource has more than one.</Alert>
 
-<Alert size="slim" variant="success">**Tip:** ExplanationOfBenefit (EOB) bundles can be large: some enrollees have hundreds of claims. [Handling pagination](/api-documentation/handling-pagination/) explains how to retrieve all pages.</Alert>
+<Alert size="slim" variant="success">**Tip:** `ExplanationOfBenefit` (EOB) bundles can be large: some enrollees have hundreds of claims. [Handling pagination](/api-documentation/handling-pagination/) explains how to retrieve all pages.</Alert>
 
 ## Working with references
 
@@ -81,7 +81,7 @@ A FHIR reference connects one resource to another, such as an EOB pointing to it
 
 ### Literal references
 
-For literal references, use relative URLs. In the sample EOB resource below, the `Eob.patient` attribute contains a relative URL reference, `Patient/123`. Append this path to the base FHIR URL to perform a Patient read operation.
+For literal references, use relative URLs. In the sample EOB resource below, the `ExplanationOfBenefit.patient` attribute contains a relative URL reference, `Patient/123`. Append this path to the base FHIR URL to perform a `Patient` read operation.
 
 Literal reference example:
 
@@ -102,14 +102,16 @@ Literal reference example:
 
 The Blue Button API also uses [contained resources](https://www.hl7.org/fhir/R4/references.html#contained). A contained resource has no independent existence. It sits inside another resource.
 
-For example, the Organization resource has no endpoint of its own. Instead, the API supplies it as a contained resource within the EOB. In the example EOB resource below, the Organization resource is within the `Eob.contained` attribute, and the `Eob.provider` attribute uses the local reference `#provider-org`, which points to `contained.id`.  
+For example, the `Organization` resource has no endpoint of its own. Instead, the API supplies it as a contained resource within the EOB. In the example EOB resource below, the `Organization` resource is within the `ExplanationOfBenefit.contained` attribute, and the `ExplanationOfBenefit.provider` attribute uses the local reference `#provider-org`, which points to `contained.id`.  
 
 Contained resource example:
 
 ```json
 {
+  "resourceType": "ExplanationOfBenefit",
   "contained": [
     {
+      "resourceType": "Organization",
       "active": true,
       "id": "provider-org",
       "identifier": [
@@ -137,12 +139,13 @@ Contained resource example:
 
 [Logical references](https://www.hl7.org/fhir/R4/references.html#logical) usually provide an [identifier used outside FHIR](/data/identifiers/), such as an NPI, rather than a URL to an endpoint or a contained resource.
 
-In the example below, the `Eob.careTeam.provider` attribute contains a reference to the [National Provider Identifier (NPI)](https://npiregistry.cms.hhs.gov/) for the practitioner. (Note: The Blue Button API does not support a `/Practitioner` endpoint.)
+In the example below, the `ExplanationOfBenefit.careTeam.provider` attribute contains a reference to the [National Provider Identifier (NPI)](https://npiregistry.cms.hhs.gov/) for the practitioner. (Note: The Blue Button API does not support a `/Practitioner` endpoint.)
 
 Logical reference example:
 
 ```json
 {
+  "resourceType": "ExplanationOfBenefit",
   "careTeam": [
     {
       "provider": {
@@ -175,7 +178,7 @@ In the example below, there are two extensions:
 * [NCH Near Line Record Identification Code](https://bluebutton.cms.gov/resources/variables/nch_near_line_rec_ident_cd/) provides the value as a `valueCoding` type.  
 * [Carrier or MAC Number](https://bluebutton.cms.gov/resources/variables/carr_num/) provides the value as a `valueIdentifier` type.
 
-<Alert size="slim">**Note:** In the Blue Button API, the extension URL points to an underlying valueset rather than the standard FHIR practice of pointing to the [StructureDefinition](https://www.hl7.org/fhir/R4/structuredefinition.html) of the extension. This reflects historical reasons, and Blue Button will revisit it in future versions.</Alert>
+<Alert size="slim">**Note:** In the Blue Button API, the extension URL points to an underlying value set rather than the standard FHIR practice of pointing to the [StructureDefinition](https://www.hl7.org/fhir/R4/structuredefinition.html) of the extension. This reflects historical reasons, and Blue Button will revisit it in future versions.</Alert>
 
 Extension example:
 
@@ -205,20 +208,21 @@ Extension example:
 
 The `supportingInfo` attribute is a standard element in the FHIR EOB resource. Like extensions, `supportingInfo` is a key-value list. `supportingInfo.category` is the key, and `supportingInfo.code` is the value. Other attributes in `supportingInfo` include `timing[x]`, `value[x]`, and `reason`.
 
-<Alert>**Note:** The [CARIN Implementation Guide](https://www.hl7.org/fhir/us/carin-bb/index.html) uses `supportingInfo` instead of extensions. The CARIN IG does not define any extensions. For historical and backward compatibility reasons, the Blue Button API provides data in both extensions and supportingInfo.</Alert>
+<Alert>**Note:** The [CARIN Implementation Guide](https://www.hl7.org/fhir/us/carin-bb/index.html) uses `supportingInfo` instead of extensions. The CARIN IG does not define any extensions. For historical and backward compatibility reasons, the Blue Button API provides data in both extensions and `supportingInfo`.</Alert>
 
 ## Determine claim type
 
 The Blue Button API provides claims data in the [ExplanationOfBenefit resource](https://www.hl7.org/fhir/R4/explanationofbenefit.html) for all claim types (e.g., Inpatient, Outpatient, Carrier, DME).
 
-To determine the type of a given claim, inspect the `Eob.type` attribute. `Eob.type` is a `CodeableConcept`, which provides data as a list of codings. The list contains multiple entries, each coded in a different codesystem or valueset.
+To determine the type of a given claim, inspect the `ExplanationOfBenefit.type` attribute. `ExplanationOfBenefit.type` is a `CodeableConcept`, which provides data as a list of codings. The list contains multiple entries, each coded in a different code system or value set.
 
-Each entry is a code from a given codesystem or valueset that describes the claim type. For example, the `NCHCLMTYPECD` codesystem uses the code 71 for a carrier claim. The Blue Button API `eob-type` valueset uses a code of `CARRIER` for a carrier claim.
+Each entry is a code from a given code system or value set that describes the claim type. For example, the `NCHCLMTYPECD` code system uses the code 71 for a carrier claim. The Blue Button API `eob-type` value set uses a code of `CARRIER` for a carrier claim.
 
 Claim type example:
 
 ```json
 {
+  "resourceType": "ExplanationOfBenefit",
   "type": {
     "coding": [
       {
@@ -246,12 +250,13 @@ For more information about determining claim types, refer to the following codin
 
 The item data element in the EOB resource supplies a list of entries describing products/services provided. The `item.*sequence` elements link each entry in the list to other parts of the EOB.
 
-For example, `Eob.item.diagnosisSequence` links to `Eob.diagnosis.sequence`, indicating that this product/service links to the corresponding diagnosis. In the partial EOB example below, the `item` links to diagnosis `1` and careTeam member `3`.
+For example, `ExplanationOfBenefit.item.diagnosisSequence` links to `ExplanationOfBenefit.diagnosis.sequence`, indicating that this product/service links to the corresponding diagnosis. In the partial EOB example below, the `item` links to diagnosis `1` and `careTeam` member `3`.
 
 Linking item example:
 
 ```json
 {
+  "resourceType": "ExplanationOfBenefit",
   "item": [
     {
       "adjudication": [
@@ -311,7 +316,7 @@ Linking item example:
 
 ## Filtering claims by metadata
 
-Every `ExplanationOfBenefit` carries metadata that describes where the claim came from and how it is labeled. v3 exposes three search parameters for filtering on that metadata: `_source`, `_tag` and `_security`. Without any filters, Blue Button returns Part A and B claims from the National Claims History (NCH) and Part D claims from the Drug Data Processing System (DDPS), the same as `_source=NCH,DDPS`. It does not return Shared Systems claims by default.
+Every `ExplanationOfBenefit` carries metadata that describes where the claim came from and how Blue Button labels it. v3 exposes three search parameters for filtering on that metadata: `_source`, `_tag` and `_security`. Without any filters, Blue Button returns Part A and B claims from the National Claims History (NCH) and Part D claims from the Drug Data Processing System (DDPS), the same as `_source=NCH,DDPS`. It does not return Shared Systems claims by default.
 
 ### _source
 
@@ -347,28 +352,28 @@ The `System-Type` tags are a shorthand for groups of sources. For example, `Shar
 
 | _security query | What it returns |
 | :---- | :---- |
-| `_security:not=42CFRPart2` | Only claims without a `Meta.security` element of 42CFRPart2 |
-| `_security=42CFRPart2` | Only claims with a `Meta.security` element of 42CFRPart2 |
+| `_security:not=42CFRPart2` | Only claims without a `Meta.security` element of `42CFRPart2` |
+| `_security=42CFRPart2` | Only claims with a `Meta.security` element of `42CFRPart2` |
 
 ## Working with partially adjudicated claims
 
-Medicare takes weeks to fully process (adjudicate) a claim. Partially adjudicated claims (PAC) are claims that a provider has submitted but that are still moving through that process. Blue Button v3 returns them within days of submission, so an application can show an enrollee recent care, such as a hospital discharge, well before the claim is final.
+It can take Medicare several weeks to fully process (adjudicate) a claim. Partially adjudicated claims (PAC) are claims that a provider has submitted but that are still moving through that process. Blue Button v3 returns them within days of submission, so an application can show an enrollee's recent care, such as a hospital discharge, well before the claim is final.
 
 PAC data uses the same `ExplanationOfBenefit` resource as every other claim, profiled to CARIN Blue Button 2.1.0. It differs from fully adjudicated claims in four ways:
 
 * **Source:** PACs come from the Shared Systems (FISS, MCS and VMS). Fully adjudicated claims come from the National Claims History (NCH).
 * **Status:** PACs can have `ExplanationOfBenefit.outcome` = `partial`. Fully adjudicated claims always have `outcome` = `complete`.
-* **Changes:** A PAC updates in place as it is adjusted or finalized.
+* **Changes:** A PAC updates in place as adjudication adjusts or finalizes it.
 * **Completeness:** PACs can have missing or invalid values (refer to [Disclaimers for partially adjudicated claims](#disclaimers-for-partially-adjudicated-claims)).
 
-PAC data exists only for Part A and B claims. Part D claims come from DDPS and are available only once fully adjudicated, so do not build logic that expects a partial Part D claim. For an overview of PAC data in v3, refer to [Widespread availability of partially adjudicated claims (PAC) data](/data/#widespread-availability-of-partially-adjudicated-claims-pac-data) on the Data overview page.
+PAC data exists only for Part A and B claims. Part D claims come from DDPS and are available only once fully adjudicated, so do not build logic that expects a partial Part D claim.
 
 ### How a claim moves through processing
 
 1. A provider submits a claim to Medicare.
 2. A Shared System (FISS, MCS or VMS) picks up the claim. It becomes available in Blue Button tagged `SharedSystem`, with `outcome` = `partial` or `complete` depending on its processing status.
-3. As the claim is adjusted or finalized, the Shared Systems record updates in place. The same claim changes over time.
-4. Once the claim is fully adjudicated, it also appears in the National Claims History, tagged `NationalClaimsHistory`.
+3. As adjudication adjusts or finalizes the claim, the Shared Systems record updates in place. The same claim changes over time.
+4. Once adjudication finishes, the claim also appears in the National Claims History, tagged `NationalClaimsHistory`.
 
 ### Retrieve partially adjudicated claims
 
@@ -407,7 +412,7 @@ Do not search with `outcome=partial` alone. NCH claims load only weekly, so a cl
 
 ### Handle claims that change
 
-Blue Button returns only the latest version of a claim from each source, so older, superseded versions of an in-progress claim do not appear. Blue Button does not deduplicate across sources. After a claim is fully adjudicated, an application can receive two `ExplanationOfBenefit` resources for it: one from the Shared Systems and one from the National Claims History. To match them, compare the claim control number in `ExplanationOfBenefit.identifier`. For details, refer to [Deduplicating claims and identifying duplicates](/api-documentation/v3-migration-guide/#deduplicating-claims-and-identifying-duplicates) in the v3 migration guide.
+Blue Button returns only the latest version of a claim from each source, so older versions of an in-progress claim do not appear. However, Blue Button does not deduplicate claims across sources. Once adjudication finishes, the same claim can come back twice: one `ExplanationOfBenefit` from the Shared Systems and one from the National Claims History. To find these duplicates, match on the claim control number (`CLM-CNTL-NUM`, in `ExplanationOfBenefit.identifier` or `related`) and the same `ExplanationOfBenefit.billablePeriod.start`. For details, refer to [Deduplicating claims and identifying duplicates](/api-documentation/v3-migration-guide/#deduplicating-claims-and-identifying-duplicates) in the v3 migration guide.
 
 ### Disclaimers for partially adjudicated claims
 
