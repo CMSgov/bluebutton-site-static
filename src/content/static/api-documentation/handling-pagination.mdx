@@ -102,7 +102,7 @@ For actual production usage, we recommend adding more robust error handling for 
 
 ## Handle data changes during pagination
 
-Claims data can be updated while an app is paging through results. Because pagination is offset-based, a claim added or removed partway through shifts every record after it, so an app can skip a claim entirely or read the same one twice.
+Claims data can change while an app is paging through results. Because pagination is offset-based, a claim that appears or disappears partway through shifts every record after it, so an app can skip a claim entirely or read the same one twice.
 
 Some strategies for handling this:
 
@@ -110,6 +110,6 @@ Some strategies for handling this:
 * **Use `_lastUpdated` to detect changes.** After the initial full retrieval, use `_lastUpdated=gtYOUR_LAST_SYNC_DATE` in subsequent requests to retrieve only what changed. The operator prefix is required: `lt`, `le`, `gt`, or `ge`.  
 * **Accept eventual consistency.** For apps that display claims rather than reconcile them, an occasional skipped or duplicated record is fine. The next full sync corrects it.
 
-<Alert>**Note:** `_lastUpdated` returns added and modified claims only: it can't show that a claim was removed, so schedule a periodic full resync. On v3, pass `_source` or `_tag` alongside it; otherwise Blue Button applies `_source=NCH,DDPS` and the sync will miss every update to partially adjudicated claims.</Alert>
+<Alert>**Note:** `_lastUpdated` returns new and changed claims only: it can't show that a claim disappeared, so schedule a periodic full resync. On v3, pass `_source` or `_tag` alongside it; otherwise Blue Button applies `_source=NCH,DDPS` and the sync will miss every update to partially adjudicated claims.</Alert>
 
 <Alert size="slim" variant="success">**Tip:** For most apps, the simplest approach is: do a full fetch on first load bounded by `le{timestamp}`, then use `_lastUpdated` for incremental updates going forward, with a periodic full resync to catch removals.</Alert>
