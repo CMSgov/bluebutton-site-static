@@ -214,7 +214,7 @@ The `supportingInfo` attribute is a standard element in the FHIR EOB resource. L
 
 The Blue Button API provides claims data in the [ExplanationOfBenefit resource](https://www.hl7.org/fhir/R4/explanationofbenefit.html) for all claim types (e.g., Inpatient, Outpatient, Carrier, DME).
 
-To determine the type of a given claim, inspect the `ExplanationOfBenefit.type` attribute. `ExplanationOfBenefit.type` is a `CodeableConcept`, which provides data as a list of codings. The list contains multiple entries, each coded in a different code system or value set.
+To determine the type of a given claim, inspect the `ExplanationOfBenefit.type` attribute. `ExplanationOfBenefit.type` is a `CodeableConcept`, which provides data as a list of codings. The list contains multiple entries, each from a different code system or value set.
 
 Each entry is a code from a given code system or value set that describes the claim type. For example, the `NCHCLMTYPECD` code system uses the code 71 for a carrier claim. The Blue Button API `eob-type` value set uses a code of `CARRIER` for a carrier claim.
 
@@ -248,7 +248,7 @@ For more information about determining claim types, refer to the following codin
 
 ## Linking items
 
-The item data element in the EOB resource supplies a list of entries describing products/services provided. The `item.*sequence` elements link each entry in the list to other parts of the EOB.
+The `item` data element in the EOB resource supplies a list of entries describing the products and services the provider delivered. The `item.*sequence` elements link each entry in the list to other parts of the EOB.
 
 For example, `ExplanationOfBenefit.item.diagnosisSequence` links to `ExplanationOfBenefit.diagnosis.sequence`, indicating that this product/service links to the corresponding diagnosis. In the partial EOB example below, the `item` links to diagnosis `1` and `careTeam` member `3`.
 
@@ -320,7 +320,7 @@ Every `ExplanationOfBenefit` carries metadata that describes where the claim cam
 
 ### _source
 
-`_source` filters on the `Meta.source` key, which identifies the CMS system the claim came from. Blue Button supports both AND and OR operations. (Filtering by AND is useless, however: no claim has more than one source.)
+`_source` filters on the `Meta.source` key, which identifies the CMS system the claim came from. Blue Button supports both AND and OR operations. (Filtering by AND returns nothing, however, because no claim has more than one source.)
 
 | Meta.source | What it returns |
 | :---- | :---- |
@@ -348,7 +348,7 @@ The `System-Type` tags are a shorthand for groups of sources. For example, `Shar
 
 ### _security
 
-`_security` targets sensitive substance use claims data. It is independent of a claim's source and processing status, so it applies to partially adjudicated and fully adjudicated claims alike. v3 populates a `Meta.security` token on data that is "sensitive" on the basis of the [ACO-OS sensitive data list](https://www.cms.gov/files/document/cclf-information-packet.pdf) (Appendix A).
+`_security` targets sensitive substance use claims data. It is independent of a claim's source and processing status, so it applies to partially adjudicated and fully adjudicated claims alike. v3 populates a `Meta.security` token on sensitive data. The [ACO-OS sensitive data list](https://www.cms.gov/files/document/cclf-information-packet.pdf) (Appendix A) defines which data counts as sensitive.
 
 | _security query | What it returns |
 | :---- | :---- |
@@ -359,7 +359,7 @@ The `System-Type` tags are a shorthand for groups of sources. For example, `Shar
 
 It can take Medicare several weeks to fully process (adjudicate) a claim. Partially adjudicated claims (PAC) are claims that a provider has submitted but that are still moving through that process. Blue Button v3 returns them within days of submission, so an application can show an enrollee's recent care, such as a hospital discharge, well before the claim is final.
 
-PAC data uses the same `ExplanationOfBenefit` resource as every other claim, profiled to CARIN Blue Button 2.1.0. It differs from fully adjudicated claims in four ways:
+PAC data uses the same `ExplanationOfBenefit` resource as every other claim and conforms to the CARIN Blue Button 2.1.0 profiles. It differs from fully adjudicated claims in four ways:
 
 * **Source:** PACs come from the Shared Systems (FISS, MCS and VMS). Fully adjudicated claims come from the National Claims History (NCH).
 * **Status:** PACs can have `ExplanationOfBenefit.outcome` = `partial`. Fully adjudicated claims always have `outcome` = `complete`.
@@ -412,7 +412,7 @@ Do not search with `outcome=partial` alone. NCH claims load only weekly, so a cl
 
 ### Handle claims that change
 
-Blue Button returns only the latest version of a claim from each source, so older versions of an in-progress claim do not appear. However, Blue Button does not deduplicate claims across sources. Once adjudication finishes, the same claim can come back twice: one `ExplanationOfBenefit` from the Shared Systems and one from the National Claims History. To find these duplicates, match on the claim control number (`CLM-CNTL-NUM`, in `ExplanationOfBenefit.identifier` or `related`) and the same `ExplanationOfBenefit.billablePeriod.start`. For details, refer to [Deduplicating claims and identifying duplicates](/api-documentation/v3-migration-guide/#deduplicating-claims-and-identifying-duplicates) in the v3 migration guide.
+Blue Button returns only the latest version of a claim from each source, so older versions of an in-progress claim do not appear. However, Blue Button does not deduplicate claims across sources. Once adjudication finishes, the same claim can appear twice: one `ExplanationOfBenefit` from the Shared Systems and one from the National Claims History. To find these duplicates, match on the claim control number (`CLM-CNTL-NUM`, in `ExplanationOfBenefit.identifier` or `related`) and the same `ExplanationOfBenefit.billablePeriod.start`. For details, refer to [Deduplicating claims and identifying duplicates](/api-documentation/v3-migration-guide/#deduplicating-claims-and-identifying-duplicates) in the v3 migration guide.
 
 ### Disclaimers for partially adjudicated claims
 
@@ -423,4 +423,4 @@ Blue Button returns only the latest version of a claim from each source, so olde
 
 The `/v3/fhir/Patient/$generate-insurance-card` endpoint lets developers show enrollees digital proof of Medicare coverage, including the types of coverage available.
 
-This endpoint references the [CARIN Digital Insurance Card Implementation Guide](https://hl7.org/fhir/us/insurance-card/). It returns a bundle that includes `/Patient` and `/Coverage` resources conformant to the C4DIC Patient and C4DIC Coverage profiles defined in that guide. Examples are available in the [Blue Button Swagger resource](https://sandbox.bluebutton.cms.gov/docs/openapi#/v3/listDigitalInsuranceCard_v3). 
+This endpoint references the [CARIN Digital Insurance Card Implementation Guide](https://hl7.org/fhir/us/insurance-card/). It returns a bundle that includes `/Patient` and `/Coverage` resources conformant to the C4DIC Patient and C4DIC Coverage profiles that the guide defines. Examples are available in the [Blue Button Swagger resource](https://sandbox.bluebutton.cms.gov/docs/openapi#/v3/listDigitalInsuranceCard_v3). 
