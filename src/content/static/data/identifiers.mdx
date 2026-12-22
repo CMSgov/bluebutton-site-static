@@ -30,9 +30,9 @@ Read more about identifiers [from HL7](https://hl7.org/fhir/R4/datatypes.html#Id
 
 ## Working with multiple identifiers
 
-In FHIR, the identifier attribute is a list element that could supply multiple identifiers. Use [discriminators](https://www.hl7.org/fhir/R4/profiling.html#discriminator) to distinguish between the entries and select the desired identifier.
+In FHIR, the `identifier` attribute is a list element that could supply multiple identifiers. Use [discriminators](https://www.hl7.org/fhir/R4/profiling.html#discriminator) to distinguish between the entries and select the desired identifier.
 
-For example, discriminators can select the current MBI from a Patient resource (CMS sometimes issues enrollees new or replacement MBIs in situations such as identity theft). In the Patient resource snippet below, the list includes two identifiers. Use the following discriminators to select the current MBI:
+For example, discriminators can select the current MBI from a `Patient` resource (CMS sometimes issues enrollees new or replacement MBIs in situations such as identity theft). In the `Patient` resource snippet below, the list includes two identifiers. Use the following discriminators to select the current MBI:
 
 * `identifier.system` = `http://hl7.org/fhir/sid/us-mbi` (ensures that the entry is an MBI)  
 * `identifier.type.coding[n].extension.valueCoding.code` = `current`
@@ -41,6 +41,7 @@ Patient identifier example:
 
 ```json
 {
+  "resourceType": "Patient",
   "identifier": [
     {
       "system": "http://hl7.org/fhir/sid/us-mbi",
@@ -95,7 +96,7 @@ Patient.identifier
 
 ## Medicare Beneficiary ID (MBI) 
 
-The MBI is the primary identifier for Medicare enrollees: it's the number on their Medicare card. In Blue Button responses, the MBI appears in the Patient resource's `identifier` array with the system `http://hl7.org/fhir/sid/us-mbi`.
+The MBI is the primary identifier for Medicare enrollees: it's the number on their Medicare card. In Blue Button responses, the MBI appears in the `Patient` resource's `identifier` array with the system `http://hl7.org/fhir/sid/us-mbi`.
 
 A patient may have multiple MBIs (current and historic). Use the `identifier-currency` extension to determine which is current. Refer to [Working with multiple identifiers](#working-with-multiple-identifiers) to select the current MBI.
 
