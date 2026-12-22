@@ -1,0 +1,106 @@
+---
+title: "v3 FAQ"
+seo:
+  description: "FAQs for developers on v3 of the Blue Button API"
+sortOrder: 8
+---
+
+## Getting Started
+
+### What are the benefits of v3?
+
+- **Improved claims data timeliness**
+  - Eliminates the 1-4 week data lag that was present in v1/v2
+  - Allows Medicare enrollees to review claims in as little as one day after a provider files a claim
+  - Allows for faster detection of billing issues and fraud
+- **Digital Medicare card**
+  - Provides all the necessary data elements for enrollee-facing applications to render digital Medicare cards, including Medicare Advantage plan details and prescription coverage information.
+  - Provides transparency into Medicare coverage for enrollees and reduces administrative barriers for those seeking to understand their insurance.
+- **Transparent, granular data sharing options**
+  - Updated, streamlined consent screen with user-friendly explanations of what data the enrollee shares
+  - Medicare enrollees can choose to withhold substance use disorder claims data when connecting to applications
+- **Improved FHIR Compliance and enhanced interoperability**
+  - Implements SMART App Launch v2.2 with granular consent at the resource level, corrects improper `extension`/`CodeSystem` representations, and provides FHIRPath navigation for easier data extraction
+
+### What documentation exists for v3?
+
+The following key reference resources support migrating to v3:
+
+- [v3 Data Dictionary](https://bluebutton.cms.gov/data-dictionary/)
+- [v3 Migration Guide](https://bluebutton.cms.gov/api-documentation/v3-migration-guide/)
+
+## Migrating from v1/v2 to v3
+
+### Is v3 backward compatible?
+
+Blue Button v3 is backward compatible at the API level; replace `/v2/` or `/v1/` with `/v3/` in requests to call v3 of the API. Existing v1/v2 tokens will continue to work with v3 in most scenarios. Refer to the migration guide section [Resource IDs in v2 and v3](/api-documentation/v3-migration-guide/#3-resource-ids-in-v2-and-v3) for specific details about how tokens work across versions.
+
+Patient Resource IDs differ between v1/v2 and v3, so apps migrating to v3 must map them. The MBI is the same in every version and can serve as the key. Blue Button recommends testing in the sandbox before migrating a production app.
+
+### How does a v2 identifier map to a v3 identifier?
+
+The Medicare Beneficiary Identifier (MBI) is consistent between v2 and v3 `Patient` resources; however, other identifiers and the `Patient` Resource ID are different between v2 and v3. The access token response includes the `Patient` Resource ID in its `patient` field. The ID matches the endpoint the application calls: `/v2/o/token/` returns the v2 ID and `/v3/o/token/` returns the v3 ID.
+
+In rare cases, for example, if someone reports fraud on an enrollee's account, Blue Button may issue a new identifier. When this happens, the latest token contains the correct identifier, and `Patient` responses using that token include a link to the previous identifier.
+
+### In what scenarios will tokens not work across v1/v2 and v3?
+
+Note that going forward, a Blue Button user will only ever have one active token per Blue Button application at a time. If a user goes through a Blue Button auth flow while they already have an existing token (e.g., going through the v3 auth flow when they already went through v2), a successful auth will delete the old v2 token. This prevents an app from using a token that does not reflect their most recent privacy preferences.
+
+Additionally, a v3 token without substance use data (the enrollee left the box unchecked on the consent screen) returns an error when used to query EOB on v2 instead of v3. Blue Button continues to respect the enrollee's most recent privacy preferences and does not support substance use data filtering on v2.
+
+## Claims Data & Adjudication
+
+### What is Shared Systems data, and how can I use it in my application?
+
+Shared Systems data (FISS, MCS, VMS) gives an application access to Parts A and B claims within days of submission, rather than waiting weeks for full adjudication. This is useful for applications that alert users sooner to recent care events, such as a hospital discharge. Blue Button tags these claims `SharedSystem`, and they update as they move through processing.
+
+### How often is the Coverage and enrollment data updated in v3?
+
+Blue Button obtains coverage data from the Common Medicare Environment (CME). CMS designated the CME database as the single authoritative source for Medicare enrollment and demographic data. The Integrated Data Repository (IDR) adds CME data nightly, completing processing around 3 AM ET. 
+
+The IDR data is available via Blue Button v3 immediately after the new data loads. This data load happens 6 days a week (Sun-Friday). This means that the Blue Button API will have updated enrollment information the day after a change, except on Saturday, by ~4 AM ET.
+
+### Which claim types are available in a partially adjudicated format?
+
+Only Parts A and B claims processed through the Shared Systems (FISS for institutional claims, MCS for professional claims, and VMS for DME claims) are available in a partially adjudicated form. Part D (prescription drug) claims, sourced from the Drug Data Processing System (DDPS), are only available once fully adjudicated. Part D has no partially adjudicated data.
+
+### How can I determine the adjudication status of a claim?
+
+Check the `ExplanationOfBenefit.outcome` field (*complete* or *partial*) or filter by **tag** to identify a claim's source system. Only Parts A and B claims from Shared Systems can return partial; Part D claims are always fully adjudicated. For filtering syntax and tag values, refer to [metadata filtering](/api-documentation/v3-migration-guide/#metadata-filtering).
+
+### How does Blue Button determine which scopes and consent appear on my app's consent screen?
+
+The Blue Button API offers a full set of scopes that apps can request, such as claims data, patient demographics, and coverage information. The process works as follows:
+
+1. The app requests scopes. How the app does this depends on its status:
+   1. New applications: The Blue Button team and the app's developers discuss which scopes make sense for the use case during the demo and approval process.
+   2. Current applications on v1 or v2: Fill out [this form](https://surveys.cms.gov/jfe/form/SV_e9X2j2Orad4o9HU) to identify the scopes needed. The Blue Button team will follow up with any questions.
+2. The Blue Button team reviews and approves the request. The team makes the final determination of which scopes the app can request.
+3. Based on the approved scopes and the scopes included in the request to the authorize endpoint, Blue Button builds the consent screen that enrollees see, showing only the data categories relevant to that request.
+
+### If a claim has multiple in-flight (not yet fully adjudicated) versions, does Blue Button return a deduplicated result?
+
+Yes, Blue Button returns only the latest single version of an in-flight claim per source (refer to the migration guide's [metadata filtering section](/api-documentation/v3-migration-guide/#metadata-filtering) for more details on supported sources). Older, superseded versions will not appear. However, deduplication does not happen across sources: once a claim finishes adjudication, an app can receive two EOB resources for it, one from Shared Systems and one from the National Claims History (NCH), for instance, rather than the Shared Systems version disappearing.
+
+## Working with the API
+
+### Does Blue Button support the `_lastUpdated` search parameter?
+
+Yes, Blue Button supports `_lastUpdated` according to the [FHIR spec](https://build.fhir.org/search.html#_lastUpdated).
+
+### How does pagination work in v3? Is it different from v1/v2?
+
+For v3 `ExplanationOfBenefit` search calls, the `offset` parameter paginates through an enrollee's claims data, rather than the `startIndex` parameter. In v3 `ExplanationOfBenefit` search calls, the API returns 10 records by default. An app can return more than 10 records by passing in a `count` parameter (the value must be between 1 and 50). For example, if an enrollee has 20 claims in v3, the app can retrieve the first 10 without passing any parameters, and then retrieve the remaining 10 by passing `offset=10`. To retrieve the maximum amount of claims data in a single call, pass `count=50`. The [Blue Button Swagger resource](https://sandbox.bluebutton.cms.gov/docs/openapi) provides further details.
+
+## Permissions & Data Sharing
+
+### On the permission screen, will optional fields only appear when requested?
+
+The optional field (alcohol and substance use data) depends on the scopes the application requests. The substance use data sharing checkbox appears only when those scopes include the EOB scope.
+
+### What is the alcohol and substance use data and where does it come from?
+
+Alcohol and substance use data is a subset of the claims data. Blue Button categorizes certain claims based on a defined list tied to [42 CFR Part 2](https://www.hhs.gov/hipaa/for-professionals/regulatory-initiatives/fact-sheet-42-cfr-part-2-final-rule/index.html), a federal rule protecting the confidentiality of substance use disorder treatment records. In v3, Blue Button withholds these claims unless the enrollee opts to share them with a third-party application.
+
+Blue Button does not share optional alcohol and substance use data by default; however, an enrollee can select the checkbox on the permission form during the authorization flow to elect to share that data if they wish.

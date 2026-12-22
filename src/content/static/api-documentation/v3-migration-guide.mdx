@@ -1,0 +1,564 @@
+---
+title: "v3 Migration Guide"
+seo:
+  description: "How to migrate from Blue Button API v1 or v2 to v3, and what changes along the way"
+sortOrder: 9
+---
+
+## Blue Button API Version 3 (v3) overview
+
+Blue Button API Version 3 (v3) includes the following improvements:
+
+* Improved claims data timeliness
+* Availability of partially adjudicated claims
+* Additional Part D information
+* Improved FHIR conformance to [C4BB](https://build.fhir.org/ig/HL7/carin-bb/)
+* Addition of `StructureDefinition` and `CodeSystem` resources
+* Verified FHIR Path for each data element
+
+## New data source in v3
+
+### v1/v2: CCW
+
+In v1/v2, the upstream data provider used the Chronic Conditions Warehouse (CCW).
+
+### v3:  IDR
+
+v3 uses CMS's Integrated Data Repository (IDR) as the primary upstream data source, replacing CCW.
+
+## Transition timeline
+
+**Blue Button will continue to support v1/v2 while users transition to v3**. Blue Button encourages all users to plan their transition to v3. The timelines for deprecation and sunset of v1 and v2 are as follows:
+
+| Version | Removed from active maintenance | Sunset |
+| :---- | :---- | :---- |
+| Blue Button v1 | June 30, 2026 | July 30, 2027 |
+| Blue Button v2 | June 30, 2026 | July 30, 2027 |
+
+## Migrating from Blue Button v1/v2 to v3
+
+This document helps Blue Button API users with an application that uses v1 or v2 of the API understand the changes coming in v3.
+
+## Changes coming in v3
+
+There are changes coming in v3, many of which draw on input from Blue Button users.
+
+### 1. Endpoint structure
+
+For application developers, the endpoints will remain consistent. The Blue Button v1/v2 endpoint structure is
+
+* `/v2/fhir/Patient`
+* `/v2/fhir/Coverage`
+* `/v2/fhir/ExplanationOfBenefit`
+* `/v2/fhir/metadata`
+* `/v2/connect/userinfo`
+
+The v3 endpoint *structure* is unchanged. That is, all v2 endpoints have a v3 analog:
+
+* `/v3/fhir/Patient`
+* `/v3/fhir/Coverage`
+* `/v3/fhir/ExplanationOfBenefit`
+* `/v3/fhir/metadata`
+* `/v3/connect/userinfo`
+* **NEW:** `/v3/fhir/Patient/$generate-insurance-card`
+
+In terms of structure, under v3, Blue Button adds a new endpoint that provides a [CARIN for Digital Insurance Card](https://hl7.org/fhir/us/insurance-card/STU1.1/) (C4DIC) bundle, described later in this document under **CARIN for Digital Insurance Card (C4DIC) data endpoint**. Note that the shape of the data returned from v3 endpoints changes in several critical ways, so even if the URLs look familiar, developers will need to address differences in the FHIR data returned under v3.
+
+### 2. Token Usage Across v1/v2 and v3
+
+#### v1/v2 tokens compatible with v3
+
+Valid v1 and v2 tokens continue to work for v3 requests, as long as the token's scopes match the data the app requests. Apps do not need to generate new tokens solely to access v3 endpoints.
+
+#### Existing tokens revoked when an enrollee completes a new authorization flow
+
+If an enrollee completes a new Blue Button authorization flow while a valid token already exists for an application, a successful authorization automatically revokes the previous token.
+
+
+
+Examples of when this applies:
+
+* An enrollee who previously completed the v2 auth flow completes the v3 auth flow
+* An enrollee repeats the same auth flow (e.g., v3 to v3)
+
+**Why Blue Button made this change**: An enrollee's data sharing preferences may change between authorization flows. For example, an enrollee may grant broader consent in v2 but restrict certain data in v3. Revoking the older token ensures the application always reflects the enrollee's most recent preferences.
+
+
+
+**What this means for the app**: If an application stores tokens, a previously issued token may become invalid after a user re-authorizes. Handle token revocation errors gracefully and prompt re-authorization when needed.
+
+#### Blue Button blocks v2 Explanation of Benefits (EOB) requests for v3 tokens that suppress substance use data
+
+Any v3 token where the enrollee has opted out of sharing substance use data cannot retrieve Explanation of Benefits (EOB) data via the v2 endpoint. Attempting to do so will return an error.
+
+
+
+**Why this changed**: The v2 endpoint does not support substance use data suppression. To honor the enrollee's most recent privacy preferences, BBAPI blocks EOB retrieval entirely in v2 when a v3 token has substance use data sharing disabled.
+
+
+
+**What this means for the app**: If an application uses v2 EOB endpoints with tokens from the v3 auth flow, check whether the enrollee has opted out of substance use data sharing. If they have, EOB requests on v2 fail. Blue Button recommends migrating EOB data retrieval to the v3 endpoint to fully support enrollee preferences.
+
+### 3. Resource IDs in v2 and v3
+
+Resource IDs for `Patient` resources will differ between v2 and v3. In v2, the Resource ID was a construct of the CMS Chronic Conditions Warehouse (CCW), the upstream data provider for v2. In v3, data comes from the Integrated Data Repository (IDR). Review the [New `Patient` Management](#new-patient-id-management) section for additional details.
+
+If resource requests use the Patient `id` value, either in the path or as a query parameter, the app must:
+
+1. Issue a token refresh using the v3 token endpoint (`/v3/o/token/`)
+2. Save the patient ID from the `Patient` resource's `id` field in the token response
+3. Use that ID for all subsequent v3 resource requests
+
+Otherwise, requests return errors and the app cannot retrieve data for the enrollee.
+
+### 4. Scopes and how enrollees grant consent
+
+In v2, Blue Button did not require apps to send scopes on authorize requests. When an app sent no scope parameter, Blue Button gave the resulting access token a default set of scopes.
+
+In v3, the auth request **requires** scopes. If the app requests none, Blue Button returns an error.
+
+In v3, the consent screen changes, giving enrollees more granular control over which data they share.
+
+v3 introduces a dynamic consent screen that represents a significant departure from the current experience. Today, most enrollees see the same static consent screen regardless of what data an app actually needs. With v3, the consent screen will **only** display the specific FHIR resources the app has explicitly requested via scopes, which may include `Patient`, `Coverage`, `ExplanationOfBenefit`, and/or `ExplanationOfBenefit` Part D data. This means enrollees consent only to what is strictly necessary.
+
+Blue Button has also updated the consent screen text to be more user-friendly, and enrollees can expand each section for more information about the specific data they share before granting consent.
+
+If an enrollee does not click "Share," then Blue Button does not share the information with the application.
+
+Additionally, in v3, patients can opt in to share substance use information for applications requesting `ExplanationOfBenefit` FHIR resources. The default, however, is not to share.
+
+![New v3 Consent Screen](#assets/images/v3-permissions-screen.png)
+
+*The consent screen above reflects an application that is requesting `Patient`, `Coverage`, `ExplanationOfBenefit` FHIR resources.*
+
+### 5. CARIN for Digital Insurance Card (C4DIC) data endpoint
+
+In v3, a new endpoint, `/v3/fhir/Patient/$generate-insurance-card`, will be available. This will allow developers to surface digital proof of Medicare coverage to enrollees, providing details on the types of coverage available.
+
+This endpoint references the [CARIN Digital Insurance Card Implementation Guide](https://hl7.org/fhir/us/insurance-card/). It returns a bundle that includes `/Patient` and `/Coverage` resources conformant to the C4DIC Patient and C4DIC Coverage profiles defined in that guide. Examples are available in the [Blue Button Swagger resource](https://sandbox.bluebutton.cms.gov/docs/openapi#/v3/listDigitalInsuranceCard_v3).
+
+### 6. New pagination parameter for v3 ExplanationOfBenefit
+
+For v3 `ExplanationOfBenefit` search calls, the `offset` parameter paginates through an enrollee's claims data, rather than the `startIndex` parameter.
+
+In v3 `ExplanationOfBenefit` search calls, the API returns 10 records by default. An app can return more than 10 records by passing a `count` parameter (the value must be between 1 and 50). For example, if an enrollee has 20 claims in v3, the app can retrieve the first 10 without passing any parameters, and then retrieve the remaining 10 by passing `offset=10`. To retrieve the maximum number of claims in a single call, pass `count=50`. The [Blue Button Swagger resource](https://sandbox.bluebutton.cms.gov/docs/openapi#/v3/listSearchViewExplanationOfBenefits_v3) provides further details.
+
+## v3 Resources
+
+### v3 Data Dictionary
+
+**The [Data Dictionary](https://bluebutton.cms.gov/data-dictionary/) is the authoritative source for mappings between the IDR and the FHIR representations of Blue Button v3.**
+
+The Data Dictionary also contains mappings from the CCW column (from the Blue Button API v1/v2 Data Dictionary) to the FHIR element in v3.
+
+### v3 synthetic data
+
+In Blue Button API v2, [Synthea](https://synthetichealth.github.io/synthea/#home) generated synthetic data to approximate the mathematical and statistical properties of real data.
+
+In v3, synthetic data represents how individual fields may be populated. It does not necessarily reflect an individual's longitudinal progression through life. Future plans include generating synthetic data using Synthea.
+
+<Alert size="slim">**Note:** a synthetic user may have very different and incompatible data between v2 and v3.</Alert>
+
+To report issues with the synthetic data in v3, contact [bluebuttonapi@cms.hhs.gov](mailto:bluebuttonapi@cms.hhs.gov). Blue Button welcomes feedback.
+
+### Extracting Data Elements 
+
+Blue Button recommends using the FHIRPath expressions in the Data Dictionary to extract discrete data elements. FHIRPath is a specification for navigating paths in a resource, so an app can isolate specific elements consistently with minimal code.
+
+Refer to the specification at the [HL7 FHIRPath release](https://hl7.org/fhirpath/N1/).
+
+To resolve references to contained resources, the FHIRPath implementation must be context-aware. The Data Dictionary itself populates examples using [fhirpath.js](https://github.com/hl7/fhirpath.js/), but [the FHIRpath implementations page on Confluence](https://confluence.hl7.org/spaces/FHIRI/pages/161060129/FHIRPath+Implementations) lists additional implementations. Apps can also use FHIRPath expressions to create ViewDefinitions for use with SQL on FHIR ([https://build.fhir.org/ig/FHIR/sql-on-fhir-v2/](https://build.fhir.org/ig/FHIR/sql-on-fhir-v2/)).
+
+## Details of Major Updates in v3
+
+### Data ingestion frequency in v3
+
+In v1/v2, there can be several months' delay between the creation of an enrollee's information and when Blue Button's upstream data provider receives it. In v3, Blue Button eliminated this lag time. Blue Button now often has an enrollee's information several months *before* Medicare coverage starts.
+
+The following table shows the update frequency for data ingested across versions.
+
+| Resource | v1/v2 | v3 |
+| :---- | :---- | :---- |
+| `Patient` | Weekly, on Friday | 6 times a week, Sunday to Friday |
+| `Coverage` | Weekly, on Friday | 6 times a week, Sunday to Friday |
+| `ExplanationOfBenefit` \- Parts A and B (Adjudicated) | Weekly, on Friday | Weekly, on Tuesday. |
+| `ExplanationOfBenefit` \- Part D | Weekly, on Friday | 5 times a week, Sunday to Thursday |
+| `ExplanationOfBenefit` \- Parts A and B (Shared Systems) | N/A | 4 times a week, Sunday and Tuesday to Thursday |
+
+### Field mappings and data element changes
+
+Changes include the element name, description, FHIRPath expressions, and other information, such as which code systems apply to CMS-specific terminology. Refer to the [Data Dictionary](/data-dictionary/) to explore changes to individual data elements.
+
+#### Changes to Resource Types
+
+##### Patient resource
+
+* Conformance to [C4BB](https://build.fhir.org/ig/HL7/carin-bb/)
+* Dual eligibility status moved from extensions to the `Coverage` resource
+* "Member Number" now refers to an individual's MBI
+* [Patient merge](#new-in-v3-patient-merge) implemented
+
+##### Coverage resource
+
+* All extensions replaced with FHIR-conformant extensions + proper `CodeSystem` resources
+* Now conform to [C4BB](https://build.fhir.org/ig/HL7/carin-bb/) and US Core 6.1.0.
+* The Part D `Coverage` resource includes Rx elements from Part D plans
+* Additional `Coverage` resource for Dual Medicare-Medicaid eligibility status
+* Reference year + reference month concepts deprecated in favor of start and end dates for individual `Coverage` resources
+* Parts A, B, C, and D share `meta.lastUpdated` values. If it is important to determine which coverage changed, Blue Button recommends parsing the resource as if it were signed using static [canonicalization](https://build.fhir.org/signatures.html#variants).
+
+##### ExplanationOfBenefit resource
+
+* All extensions replaced with FHIR-conformant extensions + proper code systems
+* Blue Button maps claims to conform to [C4BB](https://build.fhir.org/ig/HL7/carin-bb/)
+* DME claims now correctly use the Professional profile
+* Notice of hospice election is available in v3, with claim types 1900 and 2900\. These claims do not receive an adjudicated version, but are almost always followed up with a submitted hospice claim several weeks after the notice of election is available
+* v3 adds a metadata field, `source`, that identifies the CMS system from which the information originated:
+  * `NCH` = National Claims History (All adjudicated claims for Parts A + B)
+  * `FISS` = Fiscal Intermediary Shared System (Partially Adjudicated Institutional Claims)
+  * `MCS` = Multi-Carrier System (Partially Adjudicated Professional Claims)
+  * `VMS` = Viable Information Processing Systems (ViPS) Medicare Shared System (Partially Adjudicated DME claims)
+  * `DDPS` = Drug Data Processing System (All Part D claims)
+  * `MAP` = Medicare Adjudication Portal (some professional claims)
+* A new metadata field, `tag`, groups A+B claims from FISS, MCS, VMS into a single tag, `SharedSystem`
+* Includes metadata security labels. If the inter-agency agreement with SAMHSA treats an item as sensitive, the upstream data provider returns the security tag `42CFRPart2` on it. Both partially and fully adjudicated claims carry this tag.
+* Consolidation of adjudication-related information to `ExplanationOfBenefit.item.adjudication` and `ExplanationOfBenefit.adjudication`
+* [Addition of claim control numbers to track prior versions of a claim](#deduplicating-claims-and-identifying-duplicates)
+* `ExplanationOfBenefit.created` is the effective date of the claim version, as the claim source records it. In v2, this field was the date Blue Button requested the data from the upstream data provider.
+* `ExplanationOfBenefit.meta.lastUpdated` continues to show when the upstream data provider last updated the EOB.
+
+<Alert size="slim">**Note:** Earliest LastUpdated Value in v3</Alert>
+
+The earliest `lastUpdated` value is from March 2026, when the upstream data provider initially loaded the data.
+
+### Metadata filtering
+
+v3 exposes three search parameters to allow for filtering on the basis of metadata.
+
+#### _source
+
+Filtering by `_source` matches the `Meta.source` key and supports AND and OR operations. However, AND is not useful here, since it yields no matching results.
+
+The sources to filter on, and their constituent data, are below.
+
+| Meta.source | Data Explanation |
+| :---- | :---- |
+| `NCH` | National Claims History (All claims for Parts A + B) |
+| `FISS` | Institutional claims from Shared Systems |
+| `MCS` | Carrier claims from Shared Systems |
+| `VMS` | DME claims from Shared Systems |
+| `DDPS` | Part D Data from DDPS |
+| `MAP` (Not yet implemented) | \[some\] Carrier claims from Shared Systems. |
+| `CWF` (Not yet implemented) | Prior Authorization data |
+
+#### _tag
+
+v3 currently supports two tags, `System-Type` and `Final-Action`. Send them in token format (e.g., `system|code`). v3 supports both AND and OR.
+
+| tag | What the tag returns |
+| :---- | :---- |
+| `https://bluebutton.cms.gov/fhir/CodeSystem/System-Type\|SharedSystem` | A + B claims from the Shared Systems (FISS,MCS,VMS,MAP,CWF) |
+| `https://bluebutton.cms.gov/fhir/CodeSystem/System-Type\|NationalClaimsHistory` | A + B claims from the National Claims History |
+| `https://bluebutton.cms.gov/fhir/CodeSystem/System-Type\|DDPS` | Part D claims |
+| `https://bluebutton.cms.gov/fhir/CodeSystem/Final-Action\|FinalAction` | Claims marked Final Action. (Note: While this tag exists, Blue Button does not recommend it for filtering claims by processing status. Use `ExplanationOfBenefit.outcome` instead.) |
+| `https://bluebutton.cms.gov/fhir/CodeSystem/Final-Action\|NotFinalAction` | Claims not marked Final Action. (Note: While this tag exists, Blue Button does not recommend it for filtering claims by processing status. Use `ExplanationOfBenefit.outcome` instead.) |
+
+#### _security
+
+`_security` targets sensitive substance use claims data. v3 populates a `Meta.security` token on data that the [ACO-OS sensitive data list](https://www.cms.gov/files/document/cclf-information-packet.pdf) (Appendix A) classifies as sensitive.
+
+| _security query | What this matches | What this excludes |
+| :---- | :---- | :---- |
+| `_security:not=42CFRPart2` | All claims with a `Meta.security` element of anything *other than* `42CFRPart2` | All `42CFRPart2` claims |
+| `_security=42CFRPart2` | All claims with a `Meta.security` element of `42CFRPart2` | All other claims |
+
+By default, the behavior includes all claims without any filtering.
+
+### Widespread availability of partially adjudicated claims (PAC) data
+
+v3 provides access to partially adjudicated claims (PAC) data from the Shared Systems database. PACs use the `ExplanationOfBenefit` resource, profiled to the CARIN Blue Button 2.1.0 profiles. Learn [how to query this data](#how-to-use-shared-systems-data).
+
+PAC data can have missing or invalid values and does not include every field. Refer to [Disclaimers for partially adjudicated claims](/api-documentation/fetching-patient-data/#disclaimers-for-partially-adjudicated-claims) for details.
+
+#### How to use Shared Systems data
+
+Without any filters applied, v3 will return Part A and Part B data from the National Claims History (NCH), as well as Part D data, by default.
+
+To access Shared Systems data, use the `_source` or `_tag` parameters below to specify the data to retrieve.
+
+The [metadata filters](#metadata-filtering) change this behavior. They let an app filter with the `_source`, `_tag` and `_security` parameters.
+
+
+
+##### Filtering Part A / B data using source and tag
+
+Filter data by a claim's source system using either the `_source` or `_tag` parameter.
+
+
+
+| source | Data retrieved |
+| :---- | :---- |
+| `NCH` | Claims for Part A + B from the National Claims History |
+| `VMS` | Claims for Part B from VMS |
+| `FISS` | Claims for Part A + B from FISS |
+| `MCS` | Claims for Part B from MCS |
+| `MAP` | Claims for Part B (for now) from MAP (not yet implemented) |
+| `DDPS` | Part D claims from DDPS |
+
+vs.
+
+| tag (system required) | Data retrieved |
+| :---- | :---- |
+| `NationalClaimsHistory` | Claims for Part A + B from the National Claims History |
+| `SharedSystem` | Claims for Part A + B from VMS, FISS, MCS, and MAP |
+| `DDPS` | Part D claims from DDPS. |
+
+### New patient ID management
+
+v3 includes two major updates to patient ID management that address many issues in v2.
+
+1. New patient merge feature
+2. Removal of CCW-specific identifiers, such as [BENE_ID](/resources/variables/bene_id/)
+
+#### Issues in v2 solved in v3
+
+* Duplicative records for a single patient
+* Some patients had \>1 [BENE_ID](/resources/variables/bene_id/)
+  * CCW generated this field in v1/v2 as a unique patient identifier. However, in some edge cases, it was not always unique.
+* Some patients had \>1 [MBI](https://build.fhir.org/ig/HL7/UTG/NamingSystem-cmsMBI.html)
+* Data not inserted until 5+ months after entitlement in some instances
+
+Because of these technical problems, users reported that claims and patients that appeared in other data sources were "missing" in the Medicare claims data APIs. Users may also have received an excess of "Beneficiary not found" responses.
+
+#### New in v3: Patient merge
+
+In v3, the upstream data provider has largely merged patients who had duplicate records under more than one identifier. Patient merge is the upstream data provider's back-end process for combining duplicate patient records. As a result, v3 always directs requests to a single active patient record.
+
+To see which records the upstream data provider merged, users can refer to the `Patient.link` element. This also describes whether a record `replaces` another or is `replaced-by` another.
+
+Possible ID-based searches in v3:
+
+**Search on past or present MBI** 
+
+Resource returned contains: 
+- The most up-to-date data 
+- All MBIs (past and present)
+- Links to other merged MBIs under `Patient.link` 
+  - "Replaces" or "replaced by"
+
+**Query using `BENE_ID`** 
+- No data returned. This field is deprecated in v3.
+
+<Alert size="slim">**Note:** While rare, it is possible that upstream systems will ungroup some grouped patients if they identify a potential error. If this occurs, the updated record will appear as if it were never grouped.</Alert>
+
+#### Example of a patient merge
+
+Below is an example of a `Patient.link` element of a surviving `Patient` resource. This illustrates how the current `Patient` resource replaces `Patient/234567891`
+
+```json
+"resourceType": "Patient",
+"id": "12345",
+"link": [
+  {
+    "other": {
+      "reference": "Patient/234567891",
+      "display": "234567891"
+    },
+    "type": "replaces"
+  }
+]
+```
+
+On `Patient/234567891`, the following link would be present, indicating `Patient/12345` replaced it.
+
+
+
+```json
+"resourceType": "Patient",
+"id": "234567891",
+"link": [
+  {
+    "other": {
+      "reference": "Patient/12345",
+      "display": "12345"
+    },
+    "type": "replaced-by"
+  }
+]
+```
+
+### Improved FHIR conformance
+
+v3 resources conform to CARIN for Blue Button version 2.1.0, which itself builds upon US Core 6.1.0. v3 supports FHIR R4.
+
+#### Extension/Terminology changes to CodeSystem/StructureDefinition resources
+
+v3 retires the usage of `/resources` to represent extensions and `CodeSystem` resources. Instead, v3 properly represents these using `StructureDefinition` and `CodeSystem` resources.
+
+##### Example
+
+| v1/v2 | v3 |
+| :---- | :---- |
+| The NCH Near Line Record Identification Code uses an extension at `/resources/variables/nch_near_line_rec_ident_cd/`. This address references a code system with the same URL. | The extension has the URL `https://bluebutton.cms.gov/fhir/StructureDefinition/CLM-NRLN-RIC-CD`, appears as a `StructureDefinition`, and references the FHIR `CodeSystem` resource `https://bluebutton.cms.gov/fhir/CodeSystem/CLM-NRLN-RIC-CD`. |
+
+
+In the [Data Dictionary](/data-dictionary/), fields populated by a CMS code system have a link to the `CodeSystem` URL in the `referenceTable` column. FHIRPath expressions for extracting these fields also reference the extension URLs to target the extraction of individual resources.
+
+### Accessing Partially Adjudicated Claims via  Shared Systems
+
+Blue Button v3 gives applications access to claims data from CMS's Shared Systems (FISS for institutional claims, MCS for professional claims, and VMS for DME claims) well before a claim finishes adjudication. Where fully adjudicated Parts A and B data can take weeks to appear, Shared Systems data is typically available within days of a provider submitting a claim.
+
+What this enables for an application:
+
+* Near real-time visibility into an enrollee's care. For example, surfacing a hospital discharge within days rather than weeks.
+* Earlier detection of care events that may need follow-up (e.g., a procedure or ER visit that Medicare has not yet fully processed).
+* The ability to build dashboards or alerts driven by claim submission rather than final adjudication.
+
+#### How it works
+
+1. A provider submits a claim to Medicare.
+2. The relevant Shared System (FISS, MCS, or VMS) receives the claim, and Blue Button v3 makes it available with the tag `SharedSystem` and `outcome` = `partial` or `complete`, depending on processing status.
+3. As Medicare adjusts or finalizes the claim, the Shared Systems record updates in place, so an application should expect the same claim to change over time (refer to [Claim Control Numbers](#claim-control-numbers-in-v3) for how to track this).
+4. Once adjudication finishes, the claim also appears in the National Claims History (NCH) source, tagged `NationalClaimsHistory`.
+
+
+<Alert size="slim" variant="info">**Note:** Shared Systems data applies only to Parts A and B claims. No partially adjudicated feed exists for Part D (prescription drug) claims. Blue Button makes Part D claims, sourced from DDPS, available only once adjudication finishes. Applications should not build logic that expects an `outcome` of `partial` for Part D EOBs. Refer to the details on [filtering by `_source` or `_tag`](#field-mappings-and-data-element-changes). Check the [deduplication guidance](#deduplicating-claims-and-identifying-duplicates) section as a claim moves from `partial` to `complete`.</Alert>
+
+### Claim Adjudication using "Outcome" and "Final Action"
+
+#### Outcome
+
+v3 exposes all claims as `ExplanationOfBenefit` resources. [`ExplanationOfBenefit.outcome`](https://hl7.org/fhir/R4/explanationofbenefit-definitions.html#ExplanationOfBenefit.outcome) enumerates the processing status of claims.
+
+The values for outcome are:
+
+| Code | Meaning | Notes |
+| :---- | :---- | :---- |
+| `complete` | Processing complete | "Adjudicated" |
+| `partial` | Partially-processed | "Partially-Adjudicated" |
+| `queued` | Received but not yet processed | Very rare to encounter |
+| `error` | An error in processing occurred | This status is mapped but should never show up in practice. |
+
+
+
+Outcome values by source:
+
+| Source System | Source Field & Logic | ExplanationOfBenefit.outcome |
+| :---- | :---- | :---- |
+| `NCH` | All records | `complete` |
+| `DDPS` | All records | `complete` |
+| `SharedSystem` | CLMPDSTUSCD IN ( P, 1, R, 2, D, Y) | `complete` |
+| `SharedSystem` | CLMPDSTUSCD IN ('\~',I,S, T) | `partial` |
+
+
+
+v3 exposes a search parameter on the `outcome` element.
+
+Syntax (using OR):
+
+`/ExplanationOfBenefit?outcome=complete,partial`
+
+Syntax (single value):
+
+`/ExplanationOfBenefit?outcome=complete`
+
+Combine these with other search parameters.
+
+
+<Alert size="slim" variant="info">**Note:** Because NCH claims load only weekly, filtering for non-fully adjudicated claims may result in partial claims. It is a best practice to avoid searching using `outcome=partial` by itself to avoid missing claims.</Alert>
+
+#### Final Action
+
+In the IDR, Final Action is "A value indicating a final action claim. Valid values: Y = Final action claim, not voided. N = Not final action claim."
+
+<Alert size="slim" variant="info">**Note:** Final Action does not always correlate to processing status. A queued claim can have Final Action status, and a claim that has completed processing can lack it. NCH can mark a claim as Final Action while the Shared Systems list it as non-Final Action. Blue Button exposes Final Action as a tag but does not recommend using it.</Alert>
+
+### Deduplicating claims and identifying duplicates
+
+#### v3 returns only the most recent version of a claim
+
+In v2, when users request a specific enrollee's data, the system returns all past claims, potentially dozens. In v3, the system automatically handles claims deduplication from the same source. It surfaces only the latest version of a claim, as indicated by its upstream source. The system does not de-duplicate between sources of claims information.
+
+This means that there are two possible scenarios:
+
+| Scenario | API behavior | Tags (tag) | Source (source) |
+| :---- | :---- | :---- | :---- |
+| A user requests a claim that Medicare is still adjudicating. The claim is volatile and updates often. | Blue Button returns 1 EOB | `SharedSystem` | FISS/MCS/VMS |
+| A user requests an adjudicated claim. Medicare has processed and finalized the claim. | Blue Button returns 2 EOB resources One from Shared Systems One from the National Claims History | 1 claim with tag `SharedSystem` 1 claim with tag `NationalClaimsHistory` | 1 claim from FISS/MCS/VMS 1 claim from NCH |
+
+#### Claim Control Numbers in v3
+
+CMS claims-processing systems assign a Claim Control Number to all institutional and professional claims. The IDR stores it in three fields:
+
+* `CLM.CLMCNTLNUM`
+* `CLM.CLMORIGCNTLNUM`
+* `CLM.CLMPRNTCNTLNUM`
+
+The claim control numbers uniquely identify a claim based on `CLMCNTLNUM`, `BENESK`, and `CLMFROMDT`. Use this information to deduplicate across different versions of the same claim within the same source and across claims from the Shared Systems and NCH.
+
+Run this FHIRPath expression to extract the claim control number: 
+
+```fhirpath
+ExplanationOfBenefit.identifier.where('system'='https://bluebutton.cms.gov/fhir/CodeSystem/CLM-CNTL-NUM').value
+```
+
+Run this FHIRPath expression to extract the original claim control number, if available: 
+
+```fhirpath
+ExplanationOfBenefit.related.where(relationship.coding.system = 'https://terminology.hl7.org/CodeSystem/ex-relatedclaimrelationship').reference.where(system='https://bluebutton.cms.gov/identifiers/CLM-CNTL-NUM').value
+```
+
+#### How to deduplicate claims with CLM-CNTL-NUM
+
+To identify duplicates using the claim control number, identify all claims for a given enrollee with the same `ExplanationOfBenefit.billablePeriod.start` that share the same `CLM-CNTL-NUM` (in either identifier or related). The upstream data provider currently provides the latest claim version.
+
+In some instances, the `CLM-CNTL-NUM` cannot deduplicate a claim. This happens infrequently, most often when a provider submits a claim incorrectly or a claim goes through many revisions. Additionally, the various CMS systems track claim control numbers slightly differently.
+
+##### Professional claims
+
+Deduplicate professional claims by `CLM-CNTL-NUM` on a per-enrollee basis. One difference between professional claims from MCS and NCH is that NCH claims never populate a new claim control number; they keep the original control number. Updated MCS claims with a new control number will populate both the new + parent control numbers.
+
+##### Part D claims
+
+Part D plan sponsors (both PDPs and MA) submit Part D claims to CMS. As a result, not all Part D claims have a claim control number, but an app can use the number to deduplicate those that do. `ExplanationOfBenefit.related` contains the claim's original control number, if it differs from the current control number.
+
+##### Institutional claims
+
+The claim control number deduplicates institutional claims on a per-enrollee basis. This is distinct from institutional claim grouping.
+
+
+<Alert size="slim" variant="info">**Note:** Phase 1 (1XXX) claims can contain many duplicates because the upstream data provider may not link earlier versions to the final claim. As a result, the provider cannot deduplicate them against the claim that Medicare eventually processes. Claims processing abandons these earlier versions.</Alert>
+
+To avoid duplicates, Blue Button deletes Shared Systems claims with a 1XXX claim type code after 60 days without updates. Institutional claims most often have these duplicates. Two resources that match in every field except payment and `CLM-CNTL-NUM` are likely duplicates.
+
+FISS and NCH have slightly different logic for `CLM-CNTL-NUM` values. The `ExplanationOfBenefit.related` claim control number on an institutional claim will always be the original claim control number. However, in NCH, if an institutional claim receives multiple rounds of claim control numbers, only the parent will populate `ExplanationOfBenefit.related`.
+
+##### DME-specific notes
+
+When VMS releases a claim to the NCH, it drops the leading 1 from the `CLM-CNTL-NUM`. This convention dates to Y2K preparations.
+
+**Example:**
+
+| VMS Claim Control Number | NCH Claim Control Number |
+| :---- | :---- |
+| 1222222222222222 | 222222222222222 |
+
+### Data for Medicare Advantage enrollees
+
+#### v2 limitations in Medicare Advantage enrollee data
+
+Like v2, v3 surfaces claims for enrollees covered by a Medicare Advantage (Part C) plan. Certain claims are limited in v2. For
+
+1. Medicare Advantage enrollees in research studies and
+2. Those in a 30-month transition period for End-Stage Renal Disease (ESRD),
+
+claims are generally limited to certain SNF claims, hospice claims, and professional/carrier claims.
+
+#### v3 additions to available data
+
+v3 makes information-only inpatient data available to organizations. If an enrollee enrolled in a Medicare Advantage plan has an inpatient stay at a facility using the [Inpatient Prospective Payment System (IPPS)](https://www.cms.gov/cms-guide-medical-technology-companies-and-other-interested-parties/payment/ipps), the facility will submit claims to:
+
+* The Medicare Advantage plan
+* As a copy to the [Medicare Administrative Contractor (MAC)](https://www.cms.gov/medicare/coding-billing/medicare-administrative-contractors-macs/whats-mac) marked as "no bill"
+
+These claims have a `CLM_RLT_COND_CD` value of `04` (indicating information only). They generally have claim type codes of `61`, `62`, `63`, or `64`, but also appear for hospice and SNF claims

@@ -1,0 +1,115 @@
+---
+title: 'Handling pagination'
+seo: 
+  description: "How developers can work with pagination"
+sortOrder: 5.3
+---
+  
+A single patient can have hundreds of claims. Blue Button paginates search results: 10 per page by default, 50 max. The sections below explain how to retrieve all of them.
+
+## How pagination works 
+
+Search responses include a link array with URLs for navigating the result set:
+
+```json
+{
+  "resourceType": "Bundle",
+  "total": 89,
+  "link": [
+    {
+      "relation": "self",
+      "url": "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?_offset=0&_count=10&patient=..."
+    },
+    {
+      "relation": "next",
+      "url": "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?_offset=10&_count=10&patient=..."
+    }
+  ],
+  "entry": [ ... ]
+}
+```
+
+| Link relation | Description |
+| :---- | :---- |
+| `self` | The current page |
+| `next` | Next page (absent on the last page) |
+| `previous` | Previous page (absent on the first page) |
+
+In the example above, `Bundle.total` shows that the result set has 89 records, but `Bundle.entry` holds only the first page of 10. For more information on Bundles and FHIR search results, refer to [FHIR Bundle](https://hl7.org/fhir/R4/bundle.html) and [FHIR search: managing returned resources](https://www.hl7.org/fhir/R4/search.html#return).
+
+### Follow the next link 
+
+To retrieve the next page, request the URL from the `next` link:
+
+```bash title="Terminal"
+curl "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?_offset=10&_count=10&patient=..." \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+<Alert size="slim" variant="warning"> **WARNING** Always use the full URL from `Bundle.link`. Do not construct pagination URLs, because the server may include parameters an app does not know about. </Alert>
+
+## Control page size 
+
+Use `_count` to control the number of resources per page:
+
+```bash title="Terminal"
+# Retrieve 50 claims per page (the maximum)
+curl "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit?_count=50" \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+| Parameter | Default | Maximum |
+| :---- | :---- | :---- |
+| `_count` | 10 | 50 |
+
+Larger pages mean fewer requests but bigger responses. To retrieve all claims for a patient, `_count=50` reduces the number of requests.
+
+## Build a complete dataset 
+
+To retrieve all claims for a patient, follow the `next` links until there are no more. The sample code below shows one way to do it:
+
+```python
+import requests
+
+def fetch_all_claims(base_url, access_token):
+    claims = []
+    url = f"{base_url}/ExplanationOfBenefit?_count=50"
+    headers = {
+        "Accept": "application/json",
+        "Authorization": f"Bearer {access_token}"
+    }
+
+    while url:
+        response = requests.get(url, headers=headers)
+        bundle = response.json()
+
+        for entry in bundle.get("entry", []):
+            claims.append(entry["resource"])
+
+        # Find the next link, if any
+        url = None
+        for link in bundle.get("link", []):
+            if link["relation"] == "next":
+                url = link["url"]
+                break
+
+    return claims
+```
+
+For production use, Blue Button recommends adding more robust error handling for cases such as disconnections and mid-loop token expirations. Also note that as claims progress through adjudication, they appear several times, so deduplication is necessary.
+
+## Handle data changes during pagination
+
+Claims data can change while an app is paging through results. Because pagination is offset-based, a claim that appears or disappears partway through shifts every record after it, so an app can skip a claim entirely or read the same one twice.
+
+Some strategies for handling this:
+
+* **Bound the window before the first request.** Capture a timestamp, then cap every page with `_lastUpdated=le{timestamp}`. The result set stays stable no matter what changes upstream, and the next sync resumes with `gt{timestamp}`.  
+* **Use `_lastUpdated` to detect changes.** After the initial full retrieval, use `_lastUpdated=gtYOUR_LAST_SYNC_DATE` in subsequent requests to retrieve only what changed. The operator prefix is required: `lt`, `le`, `gt`, or `ge`.  
+* **Accept eventual consistency.** For apps that display claims rather than reconcile them, an occasional skipped or duplicated record is fine. The next full sync corrects it.
+
+<Alert>**Note:** `_lastUpdated` returns new and changed claims only: it can't show that a claim disappeared, so schedule a periodic full resync. On v3, pass `_source` or `_tag` alongside it; otherwise Blue Button applies `_source=NCH,DDPS` and the sync will miss every update to partially adjudicated claims.</Alert>
+
+<Alert size="slim" variant="success">**Tip:** For most apps, the simplest approach is: do a full fetch on first load bounded by `le{timestamp}`, then use `_lastUpdated` for incremental updates going forward, with a periodic full resync to catch removals.</Alert>
