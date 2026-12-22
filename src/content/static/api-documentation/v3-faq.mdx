@@ -11,16 +11,16 @@ sortOrder: 8
 
 - **Improved claims data timeliness**
   - Eliminates the 1-4 week data lag that was present in v1/v2
-  - Allows Medicare enrollees to review claims in as little as one day after a claim is filed
+  - Allows Medicare enrollees to review claims in as little as one day after a provider files a claim
   - Allows for faster detection of billing issues and fraud
 - **Digital Medicare card**
   - Provides all the necessary data elements for enrollee-facing applications to render digital Medicare cards, including Medicare Advantage plan details and prescription coverage information.
   - Provides transparency into Medicare coverage for enrollees and reduces administrative barriers for those seeking to understand their insurance.
 - **Transparent, granular data sharing options**
-  - Updated, streamlined consent screen with user-friendly explanations of what data is being shared
+  - Updated, streamlined consent screen with user-friendly explanations of what data the enrollee shares
   - Medicare enrollees can choose to withhold substance use disorder claims data when connecting to applications
 - **Improved FHIR Compliance and enhanced interoperability**
-  - Implements SMART App Launch v2.2 with granular consent at the resource level, corrects improper extension/CodeSystem representations, and provides FHIRPath navigation for easier data extraction
+  - Implements SMART App Launch v2.2 with granular consent at the resource level, corrects improper `extension`/`CodeSystem` representations, and provides FHIRPath navigation for easier data extraction
 
 ### What documentation exists for v3?
 
@@ -39,9 +39,9 @@ Patient Resource IDs differ between v1/v2 and v3, so apps migrating to v3 must m
 
 ### How does a v2 identifier map to a v3 identifier?
 
-The Medicare Beneficiary Identifier (MBI) is consistent between v2 and v3 Patient resources; however, other identifiers and the Patient Resource ID are different between v2 and v3. When obtaining an access token from a grant code or a refresh token, the proper v2 or v3 Patient Resource ID will be in the `patient` field of the resulting JSON, depending on whether the v2 endpoint [`https://sandbox.bluebutton.cms.gov/v2/o/token/`](https://sandbox.bluebutton.cms.gov/v2/o/token/) or the v3 endpoint [`https://sandbox.bluebutton.cms.gov/v3/o/token/`](https://sandbox.bluebutton.cms.gov/v3/o/token/) is used.
+The Medicare Beneficiary Identifier (MBI) is consistent between v2 and v3 Patient resources; however, other identifiers and the Patient Resource ID are different between v2 and v3. The access token response includes the Patient Resource ID in its `patient` field. The ID matches the endpoint the application calls: `/v2/o/token/` returns the v2 ID and `/v3/o/token/` returns the v3 ID.
 
-In rare cases, for example, if fraud is reported on an enrollee's account, a new identifier may be issued. When this happens, the latest token will contain the correct identifier, and Patient responses using that token will include a link to the previous identifier.
+In rare cases, for example, if someone reports fraud on an enrollee's account, Blue Button may issue a new identifier. When this happens, the latest token contains the correct identifier, and Patient responses using that token include a link to the previous identifier.
 
 ### In what scenarios will tokens not work across v1/v2 and v3?
 
@@ -53,7 +53,7 @@ Additionally, a v3 token without substance use data (the enrollee left the box u
 
 ### What is Shared Systems data, and how can I use it in my application?
 
-Shared Systems data (FISS, MCS, VMS) gives an application access to Parts A and B claims within days of submission, rather than waiting weeks for full adjudication. This is useful for applications that alert users sooner to recent care events, such as a hospital discharge. These claims are tagged `SharedSystem` and will update as they move through processing.
+Shared Systems data (FISS, MCS, VMS) gives an application access to Parts A and B claims within days of submission, rather than waiting weeks for full adjudication. This is useful for applications that alert users sooner to recent care events, such as a hospital discharge. Blue Button tags these claims `SharedSystem`, and they update as they move through processing.
 
 ### How often is the Coverage and enrollment data updated in v3?
 
@@ -87,20 +87,20 @@ Yes, Blue Button returns only the latest single version of an in-flight claim pe
 
 ### Does Blue Button support the `_lastUpdated` search parameter?
 
-Yes, `_lastUpdated` is supported according to the [FHIR spec](https://build.fhir.org/search.html#_lastUpdated).
+Yes, Blue Button supports `_lastUpdated` according to the [FHIR spec](https://build.fhir.org/search.html#_lastUpdated).
 
 ### How does pagination work in v3? Is it different from v1/v2?
 
-For v3 ExplanationOfBenefit search calls, the offset parameter will be used to paginate through an enrollee's claims data, rather than the startIndex parameter. In v3 ExplanationOfBenefit search calls, the API returns 10 records by default. An app can return more than 10 records by passing in a count parameter (the value must be between 1 and 50). For example, if an enrollee has 20 claims in v3, the app can retrieve the first 10 without passing any parameters, and then retrieve the remaining 10 by passing offset=10. To retrieve the maximum amount of claims data in a single call, pass ` count=50` . The [Blue Button Swagger resource](https://sandbox.bluebutton.cms.gov/docs/openapi) provides further details.
+For v3 `ExplanationOfBenefit` search calls, the `offset` parameter paginates through an enrollee's claims data, rather than the `startIndex` parameter. In v3 `ExplanationOfBenefit` search calls, the API returns 10 records by default. An app can return more than 10 records by passing in a `count` parameter (the value must be between 1 and 50). For example, if an enrollee has 20 claims in v3, the app can retrieve the first 10 without passing any parameters, and then retrieve the remaining 10 by passing `offset=10`. To retrieve the maximum amount of claims data in a single call, pass `count=50`. The [Blue Button Swagger resource](https://sandbox.bluebutton.cms.gov/docs/openapi) provides further details.
 
 ## Permissions & Data Sharing
 
 ### On the permission screen, will optional fields only appear when requested?
 
-The optional field (alcohol and substance use data) depends on the scopes requested. The substance use data sharing checkbox will only appear if the EOB scope is requested.
+The optional field (alcohol and substance use data) depends on the scopes the application requests. The substance use data sharing checkbox appears only when those scopes include the EOB scope.
 
 ### What is the alcohol and substance use data and where does it come from?
 
-Alcohol and substance use data is a subset of the claims data. Certain claims are categorized based on a defined list tied to [42 CFR Part 2](https://www.hhs.gov/hipaa/for-professionals/regulatory-initiatives/fact-sheet-42-cfr-part-2-final-rule/index.html), a federal rule protecting the confidentiality of substance use disorder treatment records. In v3, these claims are withheld unless the enrollee opts to share them with a third-party application.
+Alcohol and substance use data is a subset of the claims data. Blue Button categorizes certain claims based on a defined list tied to [42 CFR Part 2](https://www.hhs.gov/hipaa/for-professionals/regulatory-initiatives/fact-sheet-42-cfr-part-2-final-rule/index.html), a federal rule protecting the confidentiality of substance use disorder treatment records. In v3, Blue Button withholds these claims unless the enrollee opts to share them with a third-party application.
 
-Optional alcohol and substance use data will not be shared by default; however, a user can select the checkbox on the permission form during the authorization flow to elect to share that data if they wish.
+Blue Button does not share optional alcohol and substance use data by default; however, an enrollee can select the checkbox on the permission form during the authorization flow to elect to share that data if they wish.
