@@ -91,7 +91,7 @@ Yes, `_lastUpdated` is supported according to the [FHIR spec](https://build.fhir
 
 ### How does pagination work in v3? Is it different from v1/v2?
 
-For v3 ExplanationOfBenefit search calls, the offset parameter will be used to paginate through an enrollee's claims data, rather than the startIndex parameter. In v3 ExplanationOfBenefit search calls, the API returns 10 records by default. An app can return more than 10 records by passing in a count parameter (the value must be between 1 and 50). For example, if an enrollee has 20 claims in v3, the app can retrieve the first 10 without passing any parameters, and then retrieve the remaining 10 by passing offset=10. To retrieve the maximum amount of claims data in a single call, pass ` count=50` . Further details are available in the [Blue Button Swagger resource.](https://sandbox.bluebutton.cms.gov/docs/openapi)
+For v3 ExplanationOfBenefit search calls, the offset parameter will be used to paginate through an enrollee's claims data, rather than the startIndex parameter. In v3 ExplanationOfBenefit search calls, the API returns 10 records by default. An app can return more than 10 records by passing in a count parameter (the value must be between 1 and 50). For example, if an enrollee has 20 claims in v3, the app can retrieve the first 10 without passing any parameters, and then retrieve the remaining 10 by passing offset=10. To retrieve the maximum amount of claims data in a single call, pass ` count=50` . The [Blue Button Swagger resource](https://sandbox.bluebutton.cms.gov/docs/openapi) provides further details.
 
 ## Permissions & Data Sharing
 
