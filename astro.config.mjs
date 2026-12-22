@@ -81,9 +81,6 @@ export default defineConfig({
     '/blog': '/quickstart/learning-resources/',
     '/eob': '/api-documentation/handling-pagination/',
     // retired API documentation pages
-    '/api-documentation/consuming-the-data': '/api-documentation/fetching-patient-data/',
-    '/api-documentation/calling-the-api': '/api-documentation/fetching-patient-data/',
-    '/api-documentation/explore-the-api': '/quickstart/',
     '/api-documentation/developer-sandbox': '/quickstart/',
     '/api-documentation/implementation-guides': '/quickstart/learning-resources/',
   },
