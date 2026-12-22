@@ -9,13 +9,13 @@ sortOrder: 7
 
 ### **Filter with query parameters**
 
-The most effective optimization is to request less data. Blue Button supports several server-side parameters for filtering, so the app avoids transferring claims it would discard anyway.
+The most effective optimization is to request less data. Blue Button supports several server-side parameters for filtering, so the app does not transfer claims it would discard.
 
 **Increase the page size.** Search results default to 10 per page, with a maximum of 50\. Setting `_count=50` cuts the number of round trips by a factor of five:
 
 `/ExplanationOfBenefit?count=50`
 
-Values above 50 are rejected with a validation error.
+Blue Button rejects values above 50 with a validation error.
 
 **Filter by claim type.** Request only the claim types the app uses. Accepts one or more comma-separated values: `carrier`, `pde`, `dme`, `hha`, `hospice`, `inpatient`, `outpatient`, `snf`:
 
@@ -46,7 +46,7 @@ The minimum payload size that Blue Button will gzip is 1 kilobyte. Check for the
 
 ### Query by lastUpdated field
 
-The HL7 FHIR specification provides a Meta section in each resource. The `lastUpdated` field represents the date and time of the last update and is supplied with a FHIR instant datatype: `YYYY-MM-DDThh:mm:ss.sss+zz:zz`.
+The HL7 FHIR specification provides a Meta section in each resource. The `lastUpdated` field represents the date and time of the last update and uses a FHIR instant datatype: `YYYY-MM-DDThh:mm:ss.sss+zz:zz`.
 
 The HL7 FHIR specification also provides a `lastUpdated` query parameter for the search operations on the endpoints. The `lastUpdated` query parameter requests records that changed before or after a specific date. If the app tracks the date of a previous request, it can request only the changes since that request. The format of this request would be: `/Patient?id=-20000000001112&lastUpdated=gt2020-02-13T08:00:00-05:00`
 
