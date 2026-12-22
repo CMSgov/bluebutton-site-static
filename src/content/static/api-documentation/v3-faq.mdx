@@ -79,13 +79,13 @@ The Blue Button API offers a full set of scopes that apps can request, such as c
 2. The Blue Button team reviews and approves the request. The team makes the final determination of which scopes the app can request.
 3. Based on the approved scopes and the scopes included in the request to the authorize endpoint, Blue Button builds the consent screen that enrollees see, showing only the data categories relevant to that request.
 
-### If a claim has multiple in-flight (not yet fully adjudicated) versions, do you return a deduplicated result?
+### If a claim has multiple in-flight (not yet fully adjudicated) versions, does Blue Button return a deduplicated result?
 
 Yes, Blue Button returns only the latest single version of an in-flight claim per source (refer to the migration guide's [metadata filtering section](/api-documentation/v3-migration-guide/#metadata-filtering) for more details on supported sources). Older, superseded versions will not appear. However, deduplication does not happen across sources: once a claim finishes adjudication, an app can receive two EOB resources for it, one from Shared Systems and one from the National Claims History (NCH), for instance, rather than the Shared Systems version disappearing.
 
 ## Working with the API
 
-### Do you support the `_lastUpdated` search parameter?
+### Does Blue Button support the `_lastUpdated` search parameter?
 
 Yes, `_lastUpdated` is supported according to the [FHIR spec](https://build.fhir.org/search.html#_lastUpdated).
 
