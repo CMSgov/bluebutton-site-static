@@ -4,25 +4,25 @@ seo:
   description: "Guiding developers in building a CMS-compliant consent flow"
 sortOrder: 6
 ---
-Before an app can access an enrollee's Medicare data, the enrollee must consent. CMS has specific requirements for how an app presents this to users. Meeting these requirements is important because the Blue Button team reviews them before granting production access.
+Before an app can access an enrollee's Medicare data, the enrollee must consent. CMS has specific requirements for how an app presents this to enrollees. Meeting these requirements is important because the Blue Button team reviews them before granting production access.
 
 ## What CMS requires 
 
-The core principle: A Medicare enrollee should never be surprised to learn how their data is being used.
+The core principle: an app should never surprise a Medicare enrollee with how it uses their data.
 
 The app must:
 
 1. Clearly explain what data the app is requesting and why, before the enrollee authorizes.
-2. Explain how data will be used, stored, and shared.
+2. Explain how the app will use, store, and share data.
 3. Provide a way to revoke access and request data deletion.
 
-## What users should see before authorizing
+## What enrollees should see before authorizing
 
 Before redirecting the enrollee to Medicare.gov for authorization, Blue Button strongly recommends that the app clearly present:
 
 * **What data the app is requesting** Claims, demographics, coverage: be specific.
 * **Why the app needs it** What the app does with the data.
-* **Who else sees it** Whether data is shared with third parties, and if so, who and why.
+* **Who else sees it** Whether the app shares data with third parties, and if so, with whom and why.
 * **How long the app keeps it** The app's data retention policy.
 * **How to revoke access** The enrollee can disconnect at any time.
 
@@ -35,7 +35,7 @@ When the app redirects the enrollee to the Blue Button `/authorize` endpoint, th
 * The app name.
 * What data scopes the app is requesting.
 
-Blue Button controls this screen, not the app. The app should prepare the user for what the user will see.
+Blue Button controls this screen, not the app. The app should prepare the enrollee for what to expect.
 
 ### Language support
 
@@ -61,8 +61,8 @@ curl -X POST "https://api.bluebutton.cms.gov/v3/o/revoke/" \
 The app should:
 
 * Detect when an enrollee revokes access (the app receives `invalid_grant` errors).
-* Show a clear message explaining that access was disconnected.
-* Offer an easy way to reconnect if the user wants to.
+* Show a clear message explaining that the enrollee disconnected access.
+* Offer a way to reconnect if the enrollee wants to.
 * Follow the app's data retention policy: delete data if that is what the app has promised.
 
 ## Example consent patterns
@@ -85,7 +85,7 @@ Before the OAuth redirect, show a screen that explains:
 
 ### Post-authorization confirmation
 
-After the user returns from Medicare.gov:
+After the enrollee returns from Medicare.gov:
 
 >**Connected!**
 >
@@ -116,11 +116,11 @@ These issues frequently delay production approval:
 
 The Blue Button team reviews the app's privacy policy during the production access process. It must cover:
 
-* How data is collected, used, stored, and shared. 
-* Whether data is shared with third parties (and if so, who and for what purpose).
-* What happens to data if the user revokes access or closes their account.
-* How users are notified of privacy policy changes.
-* How users are notified of security breaches.
+* How the app collects, uses, stores, and shares data. 
+* Whether the app shares data with third parties (and if so, with whom and for what purpose).
+* What happens to data if the enrollee revokes access or closes their account.
+* How the app notifies enrollees of privacy policy changes.
+* How the app notifies enrollees of security breaches.
 * Compliance with the FTC's [Health Breach Notification Rule](https://www.ftc.gov/legal-library/browse/rules/health-breach-notification-rule).
 
 For the full requirements, refer to [How to write a privacy policy](/production-access/how-to-write-privacy-policy/).
