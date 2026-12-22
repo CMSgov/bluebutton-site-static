@@ -241,7 +241,7 @@ Filtering by `_source` matches the `Meta.source` key and supports AND and OR ope
 
 The sources to filter on, and their constituent data, are below.
 
-| `Meta.source` | Data Explanation |
+| Meta.source | Data Explanation |
 | :---- | :---- |
 | `NCH` | National Claims History (All claims for Parts A + B) |
 | `FISS` | Institutional claims from Shared Systems |
@@ -267,7 +267,7 @@ v3 currently supports two tags, `System-Type` and `Final-Action`. Send them in t
 
 `_security` targets sensitive substance use claims data. v3 populates a `Meta.security` token on data that the [ACO-OS sensitive data list](https://www.cms.gov/files/document/cclf-information-packet.pdf) (Appendix A) classifies as sensitive.
 
-| `_security` query | What this matches | What this excludes |
+| _security query | What this matches | What this excludes |
 | :---- | :---- | :---- |
 | `_security:not=42CFRPart2` | All claims with a `Meta.security` element of anything *other than* `42CFRPart2` | All `42CFRPart2` claims |
 | `_security=42CFRPart2` | All claims with a `Meta.security` element of `42CFRPart2` | All other claims |
@@ -439,7 +439,7 @@ The values for outcome are:
 
 Outcome values by source:
 
-| Source System | Source Field & Logic | `ExplanationOfBenefit.outcome` |
+| Source System | Source Field & Logic | ExplanationOfBenefit.outcome |
 | :---- | :---- | :---- |
 | `NCH` | All records | `complete` |
 | `DDPS` | All records | `complete` |
