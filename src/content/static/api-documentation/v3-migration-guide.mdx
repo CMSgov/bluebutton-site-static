@@ -7,7 +7,7 @@ sortOrder: 9
 
 ## Blue Button API Version 3 (v3) overview
 
-In the Blue Button API Version 3 (v3), the following improvements have been made:
+Blue Button API Version 3 (v3) includes the following improvements:
 
 * Improved claims data timeliness
 * Availability of partially adjudicated claims
@@ -41,7 +41,7 @@ This document helps Blue Button API users with an application that uses v1 or v2
 
 ## Changes coming in v3
 
-There are changes coming in v3, many of which were developed with input from Blue Button users.
+There are changes coming in v3, many of which draw on input from Blue Button users.
 
 ### 1. Endpoint structure
 
@@ -87,13 +87,13 @@ Examples of when this applies:
 
 **What this means for the app**: If an application stores tokens, a previously issued token may become invalid after a user re-authorizes. Handle token revocation errors gracefully and prompt re-authorization when needed.
 
-#### v2 Explanation of Benefits (EOB) requests are blocked for v3 tokens that suppress substance use data
+#### Blue Button blocks v2 Explanation of Benefits (EOB) requests for v3 tokens that suppress substance use data
 
-Any v3 token where the enrollee has opted out of sharing substance use data cannot be used to retrieve Explanation of Benefits (EOB) data via the v2 endpoint. Attempting to do so will return an error.
+Any v3 token where the enrollee has opted out of sharing substance use data cannot retrieve Explanation of Benefits (EOB) data via the v2 endpoint. Attempting to do so will return an error.
 
 
 
-**Why this change was made**: The v2 endpoint does not support substance use data suppression. To honor the enrollee's most recent privacy preferences, BBAPI blocks EOB retrieval entirely in v2 when a v3 token has substance use data sharing disabled.
+**Why this changed**: The v2 endpoint does not support substance use data suppression. To honor the enrollee's most recent privacy preferences, BBAPI blocks EOB retrieval entirely in v2 when a v3 token has substance use data sharing disabled.
 
 
 
@@ -101,7 +101,7 @@ Any v3 token where the enrollee has opted out of sharing substance use data cann
 
 ### 3. Resource IDs in v2 and v3
 
-Resource IDs for Patient resources will differ between v2 and v3. In v2, the Resource ID was a construct of the CMS Chronic Conditions Warehouse (CCW), the upstream data provider for v2. In v3, data is sourced from the Integrated Data Repository (IDR). Review the [New Patient Management](#new-patient-id-management) section for additional details.
+Resource IDs for Patient resources will differ between v2 and v3. In v2, the Resource ID was a construct of the CMS Chronic Conditions Warehouse (CCW), the upstream data provider for v2. In v3, data comes from the Integrated Data Repository (IDR). Review the [New Patient Management](#new-patient-id-management) section for additional details.
 
 If resource requests use the Patient `id` value, either in the path or as a query parameter, the app must:
 
@@ -117,15 +117,15 @@ In v2, Blue Button did not require apps to send scopes on authorize requests. Wh
 
 In v3, the auth request **requires** scopes. If the app requests none, Blue Button returns an error.
 
-In v3, the consent screen changes, giving enrollees more granular control over what is shared.
+In v3, the consent screen changes, giving enrollees more granular control over which data they share.
 
 v3 introduces a dynamic consent screen that represents a significant departure from the current experience. Today, most enrollees see the same static consent screen regardless of what data an app actually needs. With v3, the consent screen will **only** display the specific FHIR resources the app has explicitly requested via scopes, which may include `Patient`, `Coverage`, `ExplanationOfBenefit`, and/or `ExplanationOfBenefit` Part D data. This means enrollees consent only to what is strictly necessary.
 
 Blue Button has also updated the consent screen text to be more user-friendly, and enrollees can expand each section for more information about the specific data they share before granting consent.
 
-If a user does not click "Share," then the information will not be shared with the application.
+If an enrollee does not click "Share," then Blue Button does not share the information with the application.
 
-Additionally, in v3, patients can opt in to share substance use information for applications requesting `ExplanationOfBenefit` FHIR resources. The default, however, will be set to not share.
+Additionally, in v3, patients can opt in to share substance use information for applications requesting `ExplanationOfBenefit` FHIR resources. The default, however, is not to share.
 
 ![New v3 Consent Screen](#assets/images/v3-permissions-screen.png)
 
@@ -139,9 +139,9 @@ This endpoint references the [CARIN Digital Insurance Card Implementation Guide]
 
 ### 6. New pagination parameter for v3 ExplanationOfBenefit
 
-For v3 `ExplanationOfBenefit` search calls, the offset parameter will be used to paginate through an enrollee's claims data, rather than the startIndex parameter.
+For v3 `ExplanationOfBenefit` search calls, the `offset` parameter paginates through an enrollee's claims data, rather than the `startIndex` parameter.
 
-In v3 ExplanationOfBenefit search calls, the API returns 10 records by default. An app can return more than 10 records by passing a count parameter (the value must be between 1 and 50). For example, if an enrollee has 20 claims in v3, the app can retrieve the first 10 without passing any parameters, and then retrieve the remaining 10 by passing offset=10. To retrieve the maximum number of claims in a single call, pass count=50. The [Blue Button Swagger resource](https://sandbox.bluebutton.cms.gov/docs/openapi#/v3/listSearchViewExplanationOfBenefits_v3) provides further details.
+In v3 `ExplanationOfBenefit` search calls, the API returns 10 records by default. An app can return more than 10 records by passing a `count` parameter (the value must be between 1 and 50). For example, if an enrollee has 20 claims in v3, the app can retrieve the first 10 without passing any parameters, and then retrieve the remaining 10 by passing `offset=10`. To retrieve the maximum number of claims in a single call, pass `count=50`. The [Blue Button Swagger resource](https://sandbox.bluebutton.cms.gov/docs/openapi#/v3/listSearchViewExplanationOfBenefits_v3) provides further details.
 
 ## v3 Resources
 
@@ -153,7 +153,7 @@ The Data Dictionary also contains mappings from the CCW column (from the Blue Bu
 
 ### v3 synthetic data
 
-In Blue Button API v2, synthetic data was generated using [Synthea](https://synthetichealth.github.io/synthea/#home) to approximate the mathematical and statistical properties of real data.
+In Blue Button API v2, [Synthea](https://synthetichealth.github.io/synthea/#home) generated synthetic data to approximate the mathematical and statistical properties of real data.
 
 In v3, synthetic data represents how individual fields may be populated. It does not necessarily reflect an individual's longitudinal progression through life. Future plans include generating synthetic data using Synthea.
 
@@ -163,7 +163,7 @@ To report issues with the synthetic data in v3, contact [bluebuttonapi@cms.hhs.g
 
 ### Extracting Data Elements 
 
-Blue Button recommends using FHIRPath expressions to extract discrete data elements. FHIRPath expressions are populated in the Data Dictionary. FHIRPath is a specification that provides path-based navigation and is uniquely suited to consistently recommend the isolation of specific elements with minimal code.
+Blue Button recommends using the FHIRPath expressions in the Data Dictionary to extract discrete data elements. FHIRPath is a specification for navigating paths in a resource, so an app can isolate specific elements consistently with minimal code.
 
 Refer to the specification at the [HL7 FHIRPath release](https://hl7.org/fhirpath/N1/).
 
@@ -194,7 +194,7 @@ Changes include the element name, description, FHIRPath expressions, and other i
 ##### Patient resource
 
 * Conformance to [C4BB](https://build.fhir.org/ig/HL7/carin-bb/)
-* Dual eligibility status extensions have been removed and are now available through the Coverage resource
+* Dual eligibility status moved from extensions to the Coverage resource
 * "Member Number" now refers to an individual's MBI
 * [Patient merge](#new-in-v3-patient-merge) implemented
 
@@ -202,7 +202,7 @@ Changes include the element name, description, FHIRPath expressions, and other i
 
 * All extensions replaced with FHIR-conformant extensions + proper CodeSystems
 * Now conform to [C4BB](https://build.fhir.org/ig/HL7/carin-bb/) and US Core 6.1.0.
-* Rx elements from Part D plans are included in the Part D Coverage resource
+* The Part D Coverage resource includes Rx elements from Part D plans
 * Additional Coverage resource for Dual Medicare-Medicaid eligibility status
 * Reference year + reference month concepts deprecated in favor of start and end dates for individual Coverage resources
 * Parts A, B, C, and D share `meta.lastUpdated` values. If it is important to determine which coverage changed, Blue Button recommends parsing the resource as if it were signed using static [canonicalization](https://build.fhir.org/signatures.html#variants).
@@ -210,10 +210,10 @@ Changes include the element name, description, FHIRPath expressions, and other i
 ##### ExplanationOfBenefit resource
 
 * All extensions replaced with FHIR-conformant extensions + proper code systems
-* Claims are mapped to conform to [C4BB](https://build.fhir.org/ig/HL7/carin-bb/)
+* Blue Button maps claims to conform to [C4BB](https://build.fhir.org/ig/HL7/carin-bb/)
 * DME claims now correctly use the Professional profile
 * Notice of hospice election is available in v3, with claim types 1900 and 2900\. These claims do not receive an adjudicated version, but are almost always followed up with a submitted hospice claim several weeks after the notice of election is available
-* A new metadata field, `source`, has been added to identify the CMS system from which the information originated:
+* v3 adds a metadata field, `source`, that identifies the CMS system from which the information originated:
   * `NCH` = National Claims History (All adjudicated claims for Parts A + B)
   * `FISS` = Fiscal Intermediary Shared System (Partially Adjudicated Institutional Claims)
   * `MCS` = Multi-Carrier System (Partially Adjudicated Professional Claims)
@@ -253,15 +253,15 @@ The sources to filter on, and their constituent data, are below.
 
 #### _tag
 
-v3 currently supports two tags, System-Type and Final-Action, which need to be sent in token format (e.g., system|code). Both AND and OR are supported.
+v3 currently supports two tags, `System-Type` and `Final-Action`. Send them in token format (e.g., `system|code`). v3 supports both AND and OR.
 
-| tag | What is returned? |
+| tag | What the tag returns |
 | :---- | :---- |
 | `https://bluebutton.cms.gov/fhir/CodeSystem/System-Type\|SharedSystem` | A + B claims from the Shared Systems (FISS,MCS,VMS,MAP,CWF) |
 | `https://bluebutton.cms.gov/fhir/CodeSystem/System-Type\|NationalClaimsHistory` | A + B claims from the National Claims History |
 | `https://bluebutton.cms.gov/fhir/CodeSystem/System-Type\|DDPS` | Part D claims |
-| `https://bluebutton.cms.gov/fhir/CodeSystem/Final-Action\|FinalAction` | Claims that are marked Final Action. (Note: While this tag exists, it is not recommended for filtering claims by processing status) |
-| `https://bluebutton.cms.gov/fhir/CodeSystem/Final-Action\|NotFinalAction` | Claims that are not marked Final Action. (Note: While this tag exists, it is not recommended for filtering claims by processing status) |
+| `https://bluebutton.cms.gov/fhir/CodeSystem/Final-Action\|FinalAction` | Claims marked Final Action. (Note: While this tag exists, Blue Button does not recommend it for filtering claims by processing status. Use `ExplanationOfBenefit.outcome` instead.) |
+| `https://bluebutton.cms.gov/fhir/CodeSystem/Final-Action\|NotFinalAction` | Claims not marked Final Action. (Note: While this tag exists, Blue Button does not recommend it for filtering claims by processing status. Use `ExplanationOfBenefit.outcome` instead.) |
 
 #### _security
 
@@ -274,51 +274,9 @@ v3 currently supports two tags, System-Type and Final-Action, which need to be s
 
 By default, the behavior includes all claims without any filtering.
 
-{/* ### EOB Profile Support in  v3
-
-v3's Explanation of Benefits (EOB) resources include several elements, many of which are CMS-specific and may not be needed by all consumers. To reduce payload size and improve interoperability, v3 will support three distinct EOB profiles, allowing API consumers to request only the data they need.
-
-| _profile | What's included? | Financial data included? |
-| :---- | :---- | :---- |
-| CMS Blue Button Profile (default) | All data elements. This is the current default behavior. If no profile parameter is provided, it returns the full profile. | Yes |
-| C4BB Full Profile (filtered) | Returns the full US Realm "core data set" for claims as defined by the [C4BB profiles](https://hl7.org/fhir/us/carin-bb/STU2.2/en/artifacts.html#structures-resource-profiles). | Yes |
-| Basis Profile (filtered) | Returns only fields profiled in the [C4BB Basis Profiles.](https://hl7.org/fhir/us/carin-bb/STU2.2/en/artifacts.html#structures-explanation-of-benefits-basis-profiles) | No |
-
-Profiles are represented in the `ExplanationOfBenefit`'s `meta.profile` element.
-
-For those with the "CMS Blue Button" profile, meta.profile will contain both the C4BB url (versioned) + a [bluebutton.cms.gov](https://bluebutton.cms.gov) profile. Actual profiles for CMS Blue Button will be published later this summer.
-
-Example: `Meta.profiles` for a Pharmacy EOB
-
-| Profile | `Meta.profile` |
-| :---- | :---- |
-| Basis | `https://hl7.org/fhir/us/carin-bb/StructureDefinition/C4BB-ExplanationOfBenefit-Pharmacy-Basis\|2.2.0` |
-| Regular | `https://hl7.org/fhir/us/carin-bb/StructureDefinition/C4BB-ExplanationOfBenefit-Pharmacy\|2.2.0` |
-| CMS | `https://hl7.org/fhir/us/carin-bb/StructureDefinition/C4BB-ExplanationOfBenefit-Pharmacy\|2.2.0`, `https://bluebutton.cms.gov/fhir/StructureDefinition/CMS-ExplanationOfBenefit-Pharmacy` |
-
-**Syntax for profile filtering**
-
-Use the profile parameter to filter profiles. If no profile parameter is passed, the CMS profile will be returned. While AND and OR syntax is supported, AND provides no value and is not advised.
-
-The profiles will **not** require canonicals (e.g., versions), but they *may* be passed. We recommend the default behavior over specifying the CMS profile.
-
-| Profile | Basis | Regular | CMS Profile |
-| :---- | :---- | :---- | :---- |
-| Pharmacy | `https://hl7.org/fhir/us/carin-bb/StructureDefinition/C4BB-ExplanationOfBenefit-Pharmacy-Basis` | `https://hl7.org/fhir/us/carin-bb/StructureDefinition/C4BB-ExplanationOfBenefit-Pharmacy` | `https://bluebutton.cms.gov/fhir/StructureDefinition/CMS-ExplanationOfBenefit-Pharmacy` |
-| Professional | `https://hl7.org/fhir/us/carin-bb/StructureDefinition/C4BB-ExplanationOfBenefit-Professional-NonClinician-Basis` | `https://hl7.org/fhir/us/carin-bb/StructureDefinition/C4BB-ExplanationOfBenefit-Professional-NonClinician` | `https://bluebutton.cms.gov/fhir/StructureDefinition/CMS-ExplanationOfBenefit-Professional-NonClinician` |
-| Institutional Inpatient | `https://hl7.org/fhir/us/carin-bb/StructureDefinition/C4BB-ExplanationOfBenefit-Inpatient-Institutional-Basis` | `https://hl7.org/fhir/us/carin-bb/StructureDefinition/C4BB-ExplanationOfBenefit-Inpatient-Institutional` | `https://bluebutton.cms.gov/fhir/StructureDefinition/CMS-ExplanationOfBenefit-Institutional-Inpatient` |
-| Institutional Outpatient | `https://hl7.org/fhir/us/carin-bb/StructureDefinition/C4BB-ExplanationOfBenefit-Outpatient-Institutional-Basis` | `https://hl7.org/fhir/us/carin-bb/StructureDefinition/C4BB-ExplanationOfBenefit-Outpatient-Institutional` | `https://bluebutton.cms.gov/fhir/StructureDefinition/CMS-ExplanationOfBenefit-Institutional-Outpatient` |
-
-OR syntax in FHIR uses commas. To query for CMS institutional inpatient profiled-resources + pharmacy basis profiled resources, one would use the following example query:
-
-```http
-GET ExplanationOfBenefit?profile=https://bluebutton.cms.gov/fhir/StructureDefinition/CMS-ExplanationOfBenefit-Institutional-Inpatient
-```
-*/}
-
 ### Widespread availability of partially adjudicated claims (PAC) data
 
-v3 provides access to partially adjudicated claims (PAC) data from the Shared Systems database. PACs are represented using the `ExplanationOfBenefit` resource and are profiled to the CARIN Blue Button 2.1.0 profiles. Learn [how to query this data](#how-to-use-shared-systems-data).
+v3 provides access to partially adjudicated claims (PAC) data from the Shared Systems database. PACs use the `ExplanationOfBenefit` resource, profiled to the CARIN Blue Button 2.1.0 profiles. Learn [how to query this data](#how-to-use-shared-systems-data).
 
 PAC data can have missing or invalid values and does not include every field. Refer to [Disclaimers for partially adjudicated claims](/api-documentation/fetching-patient-data/#disclaimers-for-partially-adjudicated-claims) for details.
 
@@ -328,7 +286,7 @@ Without any filters applied, v3 will return Part A and Part B data from the Nati
 
 To access Shared Systems data, use the `_source` or `_tag` parameters below to specify the data to retrieve.
 
-The metadata filters described [in the Metadata Filtering section](#metadata-filtering) can be used to change this behavior, set API-specific defaults, etc.
+The [metadata filters](#metadata-filtering) change this behavior. They let an app filter with the `_source`, `_tag` and `_security` parameters.
 
 
 
@@ -366,7 +324,7 @@ v3 includes two major updates to patient ID management that address many issues 
 
 * Duplicative records for a single patient
 * Some patients had \>1 [BENE_ID](/resources/variables/bene_id/)
-  * This field was generated by CCW  in v1/v2 as a unique patient identifier. However, in some edge cases, it was not always unique.
+  * CCW generated this field in v1/v2 as a unique patient identifier. However, in some edge cases, it was not always unique.
 * Some patients had \>1 [MBI](https://build.fhir.org/ig/HL7/UTG/NamingSystem-cmsMBI.html)
 * Data not inserted until 5+ months after entitlement in some instances
 
@@ -374,9 +332,9 @@ Because of these technical problems, users reported that claims and patients tha
 
 #### New in v3: Patient merge
 
-In v3, patients with duplicative records under more than one identifier have been largely reconciled/merged. Patient merge is the back-end operation applied by the v3 upstream data provider, where duplicate patients are "grouped". Now, v3 will always direct to a single active patient record.
+In v3, the upstream data provider has largely merged patients who had duplicate records under more than one identifier. Patient merge is the upstream data provider's back-end process for combining duplicate patient records. As a result, v3 always directs requests to a single active patient record.
 
-To see which records have been merged, users can refer to the `Patient.link` element. This also describes whether a record "replaces" another or was "replaced-by" another.
+To see which records the upstream data provider merged, users can refer to the `Patient.link` element. This also describes whether a record `replaces` another or is `replaced-by` another.
 
 Possible ID-based searches in v3:
 
@@ -391,7 +349,7 @@ Resource returned contains:
 **Query using `BENE_ID`** 
 - No data returned. This field is deprecated in v3.
 
-<Alert size="slim">**Note:** While rare, it is possible that some grouped patients may be ungrouped if upstream systems identify a potential error. If this occurs, the updated record will appear as if it were never grouped.</Alert>
+<Alert size="slim">**Note:** While rare, it is possible that upstream systems will ungroup some grouped patients if they identify a potential error. If this occurs, the updated record will appear as if it were never grouped.</Alert>
 
 #### Example of a patient merge
 
@@ -409,7 +367,7 @@ Below is an example of a `Patient.link` element of a surviving Patient resource.
 ]
 ```
 
-On `Patient/234567891`, the following link would be present, indicating it was replaced by `Patient/12345.`
+On `Patient/234567891`, the following link would be present, indicating `Patient/12345.` replaced it.
 
 
 
@@ -431,16 +389,16 @@ v3 resources conform to CARIN for Blue Button version 2.1.0, which itself builds
 
 #### Extension/Terminology changes to CodeSystem/StructureDefinition resources
 
-v3 retires the usage of `/resources` to represent extensions and `CodeSystems`. Instead, these are properly represented in v3 using `StructureDefinition` and `CodeSystem` resources.
+v3 retires the usage of `/resources` to represent extensions and `CodeSystems`. Instead, v3 properly represents these using `StructureDefinition` and `CodeSystem` resources.
 
 ##### Example
 
 | v1/v2 | v3 |
 | :---- | :---- |
-| The "Near Line Record Identification Code" uses an extension at `/resources/variables/nch_near_line_rec_ident_cd/`. This address references a code system with the same URL. | The extension has the URL `https://bluebutton.cms.gov/fhir/StructureDefinition/CLM-NRLN-RIC-CD`, is represented as a StructureDefinition, and references the FHIR CodeSystem resource `https://bluebutton.cms.gov/fhir/CodeSystem/CLM-NRLN-RIC-CD`. |
+| The NCH Near Line Record Identification Code uses an extension at `/resources/variables/nch_near_line_rec_ident_cd/`. This address references a code system with the same URL. | The extension has the URL `https://bluebutton.cms.gov/fhir/StructureDefinition/CLM-NRLN-RIC-CD`, appears as a `StructureDefinition`, and references the FHIR `CodeSystem` resource `https://bluebutton.cms.gov/fhir/CodeSystem/CLM-NRLN-RIC-CD`. |
 
 
-In the [Data Dictionary](/data-dictionary/), fields populated by a CMS code system have a link to the CodeSystem URL in the referenceTable column. FHIRPath expressions for extracting these fields also reference the extension URLs to target the extraction of individual resources.
+In the [Data Dictionary](/data-dictionary/), fields populated by a CMS code system have a link to the `CodeSystem` URL in the `referenceTable` column. FHIRPath expressions for extracting these fields also reference the extension URLs to target the extraction of individual resources.
 
 ### Accessing Partially Adjudicated Claims via  Shared Systems
 
@@ -456,17 +414,17 @@ What this enables for an application:
 
 1. A provider submits a claim to Medicare.
 2. The relevant Shared System (FISS, MCS, or VMS) receives the claim, and Blue Button v3 makes it available with the tag `SharedSystem` and `outcome` = `partial` or `complete`, depending on processing status.
-3. As the claim is adjusted or finalized, the Shared Systems record updates in place, so an application should expect the same claim to change over time (refer to [Claim Control Numbers](#claim-control-numbers-in-v3) for how to track this).
-4. Once the claim is fully adjudicated, it also appears in the National Claims History (NCH) source, tagged NationalClaimsHistory.
+3. As Medicare adjusts or finalizes the claim, the Shared Systems record updates in place, so an application should expect the same claim to change over time (refer to [Claim Control Numbers](#claim-control-numbers-in-v3) for how to track this).
+4. Once adjudication finishes, the claim also appears in the National Claims History (NCH) source, tagged `NationalClaimsHistory`.
 
 
-<Alert size="slim" variant="info">**Note:** Shared Systems data applies only to Parts A and B claims. No partially adjudicated feed exists for Part D (prescription drug) claims. Blue Button makes Part D claims, sourced from DDPS, available only once they are fully adjudicated. Applications should not build logic that expects an `outcome` of `partial` for Part D EOBs. Refer to the details on [filtering by `_source` or `_tag`](#field-mappings-and-data-element-changes). Check the [deduplication guidance](#deduplicating-claims-and-identifying-duplicates) section as a claim moves from `partial` to `complete`.</Alert>
+<Alert size="slim" variant="info">**Note:** Shared Systems data applies only to Parts A and B claims. No partially adjudicated feed exists for Part D (prescription drug) claims. Blue Button makes Part D claims, sourced from DDPS, available only once adjudication finishes. Applications should not build logic that expects an `outcome` of `partial` for Part D EOBs. Refer to the details on [filtering by `_source` or `_tag`](#field-mappings-and-data-element-changes). Check the [deduplication guidance](#deduplicating-claims-and-identifying-duplicates) section as a claim moves from `partial` to `complete`.</Alert>
 
 ### Claim Adjudication using "Outcome" and "Final Action"
 
 #### Outcome
 
-v3 exposes all claims as `ExplanationOfBenefit` resources. The processing status of claims is enumerated in [`ExplanationOfBenefit.outcome`](https://hl7.org/fhir/R4/explanationofbenefit-definitions.html#ExplanationOfBenefit.outcome).
+v3 exposes all claims as `ExplanationOfBenefit` resources. [`ExplanationOfBenefit.outcome`](https://hl7.org/fhir/R4/explanationofbenefit-definitions.html#ExplanationOfBenefit.outcome) enumerates the processing status of claims.
 
 The values for outcome are:
 
