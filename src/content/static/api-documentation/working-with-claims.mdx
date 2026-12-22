@@ -6,7 +6,7 @@ sortOrder: 5.2
 ---
 ## What's in an EOB 
 
-An ExplanationOfBenefit (EOB) is the FHIR resource that represents a claim. Each EOB covers one claim and contains:
+An `ExplanationOfBenefit` (EOB) is the FHIR resource that represents a claim. Each EOB covers one claim and contains:
 
 * **Who:** The patient, provider, and care team.
 * **What:** Diagnoses, procedures, and items/services provided.
@@ -16,7 +16,7 @@ An ExplanationOfBenefit (EOB) is the FHIR resource that represents a claim. Each
 
 ## Anatomy of an EOB response
 
-A request to `/ExplanationOfBenefit` returns a Bundle of claims. A Bundle is a FHIR container that holds a list of matching resources:
+A request to `/ExplanationOfBenefit` returns a `Bundle` of claims. A `Bundle` is a FHIR container that holds a list of matching resources:
 
 ```json
 {
@@ -194,7 +194,7 @@ Look up all adjudication codes in the [Code Systems](/data/code-systems/) page.
 
 ## Claim types 
 
-Every EOB has a type field that identifies the kind of claim:
+Every EOB has a `type` field that identifies the kind of claim:
 
 | Type | Description | Typical content |
 | :---- | :---- | :---- |
@@ -207,10 +207,11 @@ Every EOB has a type field that identifies the kind of claim:
 | `HOSPICE` | Hospice | End-of-life care |
 | `SNF` | Skilled Nursing Facility | Nursing home care |
 
-These values appear in the `eob-type` coding of `EOB.type`:
+These values appear in the `eob-type` coding of `ExplanationOfBenefit.type`:
 
 ```json
 {
+  "resourceType": "ExplanationOfBenefit",
   "type": {
     "coding": [
       {
