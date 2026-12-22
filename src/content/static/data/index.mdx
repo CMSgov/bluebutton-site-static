@@ -16,7 +16,7 @@ The Blue Button API retrieves data from the CMS [Integrated Data Repository](htt
 | **Medicare Part B claims data** | Doctors' services, outpatient care, preventive services, and durable medical equipment (DME) |
 | **Medicare Part D claims data** | Prescription drugs prescribed by healthcare providers |
 | **Partially adjudicated claims data** | Claims that aren't fully processed or approved yet. |
-| **Substance use disorder claims data** | Claims data related to substance use disorder and mental health treatment. They are identified by a defined set of diagnosis, procedure, and DRG codes. This data was not tagged before v3. v3 tags it, so applications can identify it and exclude it. |
+| **Substance use disorder claims data** | Claims data related to substance use disorder and mental health treatment. The [ACO-OS sensitive data list](https://www.cms.gov/files/document/cclf-information-packet.pdf) (Appendix A) defines the diagnosis, procedure, and DRG codes that determine which claims count. v3 tags this data so applications can find it and exclude it. Earlier versions did not. |
 
 <Alert size="slim">**Note:** Note: The Blue Button API does not provide Medicare Part C (Medicare Advantage) claims. However, if a Medicare Advantage enrollee has a Part D plan, the API includes those claims.</Alert>
 
@@ -39,7 +39,7 @@ v3 provides access to partially adjudicated claims (PAC) data from the Shared Sy
 
 ## FHIR resources
 
-Nearly 400 fields from the IDR are mapped to FHIR. These fields are surfaced across the Patient, Coverage, and Explanation of Benefits FHIR resources:
+Blue Button maps nearly 400 fields from the IDR to FHIR. These fields appear across the Patient, Coverage, and Explanation of Benefits FHIR resources:
 
 * [Explanation of Benefit](https://www.hl7.org/fhir/R4/explanationofbenefit.html) (EOB): Primary source of claims data. Contains lines within an episode of care, including the date and location of service, diagnosis codes, provider, and cost of care.
 * [Patient](https://hl7.org/fhir/R4/patient.html): Provides demographic and administrative information, including patient identifiers.
@@ -61,6 +61,6 @@ Login pattern: username `BBUser00000`, password `PW00000!` (replace 00000 with t
 <Alert size="slim">**Note:** Synthetic records have negative Patient IDs (e.g., `-20140000000001`).
 Real production IDs are always positive.</Alert>
 
-Because access to real claims data is restricted to protect the privacy of Medicare enrollees, CMS created synthetic user accounts that represent enrollment information and healthcare claims for 10,000 Medicare enrollees. Since synthetic data is realistic-but-not-real data, the typical privacy and security restrictions do not apply.
+Because CMS restricts access to real claims data to protect the privacy of Medicare enrollees, CMS created synthetic user accounts that represent enrollment information and healthcare claims for 10,000 fake Medicare enrollees. Since synthetic data is realistic-but-not-real data, the typical privacy and security restrictions do not apply.
 
 Use the synthetic data to test an integration with the Blue Button API. It does not model a real patient's care over time, so a synthetic patient can have contradictory records, such as procedures that would not occur together.
