@@ -11,7 +11,7 @@ An ExplanationOfBenefit (EOB) is the FHIR resource that represents a claim. Each
 * **Who:** The patient, provider, and care team.
 * **What:** Diagnoses, procedures, and items/services provided.
 * **When:** The service period (billable period).
-* **How much:** What was billed, what Medicare allowed, and what was paid.
+* **How much:** What the provider billed, what Medicare allowed, and what was paid.
 * **Type:** Whether it's inpatient, outpatient, carrier, pharmacy, etc.
 
 ## Anatomy of an EOB response
@@ -50,7 +50,7 @@ A request to `/ExplanationOfBenefit` returns a Bundle of claims. A Bundle is a F
 }
 ```
 
-The response is paginated: 10 claims per page by default. [Handling pagination](/api-documentation/handling-pagination/) explains how to retrieve the other pages.
+Blue Button paginates the response: 10 claims per page by default. [Handling pagination](/api-documentation/handling-pagination/) explains how to retrieve the other pages.
 
 ## Reading line items 
 
@@ -186,7 +186,7 @@ Key amounts to look for:
 | :---- | :---- |
 | `line_sbmtd_chrg_amt` | What the provider billed |
 | `line_alowd_chrg_amt` | What Medicare allowed |
-| `line_bene_pmt_amt` | What was paid to the beneficiary |
+| `line_bene_pmt_amt` | The amount paid to the beneficiary |
 | `line_nch_pmt_amt` | What Medicare paid the provider |
 | `line_coinsrnc_amt` | Beneficiary's coinsurance |
 
@@ -226,7 +226,7 @@ Different claim types populate different fields. Carrier claims carry the most d
 
 ## Common claim fields
 
-The following fields appear in most `ExplanationOfBenefit` resources. They are the fields applications most often use to display or analyze a beneficiary's claims: the type of claim, when and where care was provided, who provided it, and what was billed and paid. Which fields are populated depends on the claim type.
+The following fields appear in most `ExplanationOfBenefit` resources. They are the fields applications most often use to display or analyze a beneficiary's claims: the type of claim, when and where providers delivered care, who provided it, and the amounts billed and paid. The claim type determines which fields hold values.
 
 | Field | Path | Description |
 | :---- | :---- | :---- |
@@ -234,10 +234,10 @@ The following fields appear in most `ExplanationOfBenefit` resources. They are t
 | Service date | `billablePeriod.start` | When the service happened |
 | Provider | `careTeam[].provider` | Who provided the service |
 | Diagnosis | `diagnosis[].diagnosisCodeableConcept` | ICD-10 (International Classification of Diseases) diagnosis codes |
-| Amount billed | `item[].adjudication[submitted].amount` | What was charged |
+| Amount billed | `item[].adjudication[submitted].amount` | The amount charged |
 | Amount paid | `item[].adjudication[benefit].amount` | What Medicare paid |
 | Drug code | `item[].productOrService` (PDE claims) | National Drug Code (NDC) for prescriptions |
-| Facility | `facility` | Where the service was provided |
+| Facility | `facility` | Where the provider delivered the service |
 
 The paths in this table use FHIR adjudication categories (`submitted`, `benefit`). The adjudication table above lists the CMS variable names that appear in the response.
 
