@@ -105,7 +105,7 @@ Resource IDs for Patient resources will differ between v2 and v3. In v2, the Res
 
 If resource requests use the Patient `id` value, either in the path or as a query parameter, the app must:
 
-1. Issue a token refresh using the v3 token endpoint (/v3/o/token/)
+1. Issue a token refresh using the v3 token endpoint (`/v3/o/token/`)
 2. Save the patient ID from the Patient resource's `id` field in the token response
 3. Use that ID for all subsequent v3 resource requests
 
@@ -200,7 +200,7 @@ Changes include the element name, description, FHIRPath expressions, and other i
 
 ##### Coverage resource
 
-* All extensions replaced with FHIR-conformant extensions + proper CodeSystems
+* All extensions replaced with FHIR-conformant extensions + proper `CodeSystem` resources
 * Now conform to [C4BB](https://build.fhir.org/ig/HL7/carin-bb/) and US Core 6.1.0.
 * The Part D Coverage resource includes Rx elements from Part D plans
 * Additional Coverage resource for Dual Medicare-Medicaid eligibility status
@@ -241,7 +241,7 @@ Filtering by `_source` matches the `Meta.source` key and supports AND and OR ope
 
 The sources to filter on, and their constituent data, are below.
 
-| Meta.source | Data Explanation |
+| `Meta.source` | Data Explanation |
 | :---- | :---- |
 | `NCH` | National Claims History (All claims for Parts A + B) |
 | `FISS` | Institutional claims from Shared Systems |
@@ -267,10 +267,10 @@ v3 currently supports two tags, `System-Type` and `Final-Action`. Send them in t
 
 `_security` targets sensitive substance use claims data. v3 populates a `Meta.security` token on data that the [ACO-OS sensitive data list](https://www.cms.gov/files/document/cclf-information-packet.pdf) (Appendix A) classifies as sensitive.
 
-| _security query | What this matches | What this excludes |
+| `_security` query | What this matches | What this excludes |
 | :---- | :---- | :---- |
-| `_security:not=42CFRPart2` | All claims with a Meta.security element of anything *other than* 42CFRPart2 | All 42CFRPart2 claims |
-| `_security=42CFRPart2` | All claims with a Meta.security element of 42CFRPart2 | All other claims |
+| `_security:not=42CFRPart2` | All claims with a `Meta.security` element of anything *other than* `42CFRPart2` | All `42CFRPart2` claims |
+| `_security=42CFRPart2` | All claims with a `Meta.security` element of `42CFRPart2` | All other claims |
 
 By default, the behavior includes all claims without any filtering.
 
@@ -367,7 +367,7 @@ Below is an example of a `Patient.link` element of a surviving Patient resource.
 ]
 ```
 
-On `Patient/234567891`, the following link would be present, indicating `Patient/12345.` replaced it.
+On `Patient/234567891`, the following link would be present, indicating `Patient/12345` replaced it.
 
 
 
@@ -389,7 +389,7 @@ v3 resources conform to CARIN for Blue Button version 2.1.0, which itself builds
 
 #### Extension/Terminology changes to CodeSystem/StructureDefinition resources
 
-v3 retires the usage of `/resources` to represent extensions and `CodeSystems`. Instead, v3 properly represents these using `StructureDefinition` and `CodeSystem` resources.
+v3 retires the usage of `/resources` to represent extensions and `CodeSystem` resources. Instead, v3 properly represents these using `StructureDefinition` and `CodeSystem` resources.
 
 ##### Example
 
@@ -439,16 +439,16 @@ The values for outcome are:
 
 Outcome values by source:
 
-| Source System | Source Field & Logic | ExplanationOfBenefit.outcome |
+| Source System | Source Field & Logic | `ExplanationOfBenefit.outcome` |
 | :---- | :---- | :---- |
-| `NCH` | All records | complete |
-| `DDPS` | All records | complete |
-| `Shared Systems` | CLMPDSTUSCD IN ( P, 1, R, 2, D, Y) | complete |
-| `Shared Systems` | CLMPDSTUSCD IN ('\~',I,S, T) | partial |
+| `NCH` | All records | `complete` |
+| `DDPS` | All records | `complete` |
+| `SharedSystem` | CLMPDSTUSCD IN ( P, 1, R, 2, D, Y) | `complete` |
+| `SharedSystem` | CLMPDSTUSCD IN ('\~',I,S, T) | `partial` |
 
 
 
-v3 exposes a search parameter on the outcome element.
+v3 exposes a search parameter on the `outcome` element.
 
 Syntax (using OR):
 
@@ -527,7 +527,7 @@ The claim control number deduplicates institutional claims on a per-enrollee bas
 
 To avoid duplicates, Blue Button deletes Shared Systems claims with a 1XXX claim type code after 60 days without updates. Institutional claims most often have these duplicates. Two resources that match in every field except payment and `CLM-CNTL-NUM` are likely duplicates.
 
-FISS and NCH have slightly different logic for `CLM-CNTL-NUMs`. The EoB.related claim control number on an institutional claim will always be the original claim control number. However, in NCH, if an institutional claim receives multiple rounds of claim control numbers, only the parent will populate `EoB.related`.
+FISS and NCH have slightly different logic for `CLM-CNTL-NUM` values. The `ExplanationOfBenefit.related` claim control number on an institutional claim will always be the original claim control number. However, in NCH, if an institutional claim receives multiple rounds of claim control numbers, only the parent will populate `ExplanationOfBenefit.related`.
 
 ##### DME-specific notes
 
