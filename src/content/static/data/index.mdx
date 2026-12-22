@@ -35,7 +35,7 @@ An enrollee's information is often available several months before Medicare cove
 
 ## Widespread availability of partially adjudicated claims (PAC) data
 
-v3 gives you access to partially adjudicated claims (PAC) data from the Shared Systems: claims that a provider has submitted but that are still moving through Medicare processing. PACs use the `ExplanationOfBenefit` resource, profiled to CARIN Blue Button 2.1.0. Until a claim is fully adjudicated, it can have missing or invalid values. For how to retrieve PACs, tell whether a claim is still processing, and the full disclaimers, refer to [Working with partially adjudicated claims](/api-documentation/fetching-patient-data/#working-with-partially-adjudicated-claims).
+v3 provides access to partially adjudicated claims (PAC) data from the Shared Systems: claims that a provider has submitted but that are still moving through Medicare processing. PACs use the `ExplanationOfBenefit` resource, profiled to CARIN Blue Button 2.1.0. Until adjudication finishes, a claim can have missing or invalid values. For details on retrieving PACs, telling whether a claim is still processing, and the full disclaimers, refer to [Working with partially adjudicated claims](/api-documentation/fetching-patient-data/#working-with-partially-adjudicated-claims).
 
 ## FHIR resources
 
@@ -63,4 +63,4 @@ Real production IDs are always positive.</Alert>
 
 Because access to real claims data is restricted to protect the privacy of Medicare enrollees, CMS created synthetic user accounts that represent enrollment information and healthcare claims for 10,000 Medicare enrollees. Since synthetic data is realistic-but-not-real data, the typical privacy and security restrictions do not apply.
 
-The synthetic data set does not represent a longitudinal patient view or a true clinical scenario. This allows you to test your integration with the Blue Button API, but it could result in a patient with records for contradictory procedures.
+Use the synthetic data to test an integration with the Blue Button API. It does not model a real patient's care over time, so a synthetic patient can have contradictory records, such as procedures that would not occur together.
