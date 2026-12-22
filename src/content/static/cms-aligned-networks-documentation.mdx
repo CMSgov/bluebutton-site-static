@@ -66,8 +66,8 @@ Example Parameters:
 
 | Element | Optionality | Requirement |
 | :---- | :---- | :---- |
-| `iss` | required | Your Blue Button API Client ID |
-| `sub` | required | Your Blue Button API Client ID |
+| `iss` | required | The application's Blue Button API Client ID |
+| `sub` | required | The application's Blue Button API Client ID |
 | `aud` | required | Blue Button API token endpoint. `https://{ENVIRONMENT}.bluebutton.cms.gov/v3/o/token` |
 | `jti` | required | unique  |
 | `exp` | required | JWTs must not be expired. Shall not be > 300 seconds from now (SMART requirement) |
@@ -131,7 +131,7 @@ Only CLEAR and ID.me are supported at the outset. Blue Button API's sandbox envi
 
 ### ID Token JWT Claims 
 
-<Alert size="slim" noIcon>**Note:** Contact your Credential Service Provider in order to confirm `identity_assurance_level` and `ssn_itin_short` are present on your application</Alert>
+<Alert size="slim" noIcon>**Note:** Ask the application's Credential Service Provider to confirm that `identity_assurance_level` and `ssn_itin_short` are present.</Alert>
 
 | Element | Optionality | Requirement |
 | :---- | :---- | :---- |
@@ -171,8 +171,8 @@ Only CLEAR and ID.me are supported at the outset. Blue Button API's sandbox envi
 
 After successfully POSTing a token to Blue Button API's `/token` endpoint, it will attempt to find a unique match using the approved CMS matching algorithms. If a unique match is found, then an access token will be issued, with a token validity of 1 hour, and refresh capability of up to 90 days.
 
-When you use the refresh token to obtain a new access token, the Blue Button API issues a new refresh token. The new refresh token is valid for 90 days from the time of that refresh, not from the original issuance date.
-The 90-day window resets on every successful refresh. There is no fixed expiration date for the overall access grant as long as you refresh within each 90-day window.
+When an application uses the refresh token to obtain a new access token, the Blue Button API issues a new refresh token. The new refresh token is valid for 90 days from the time of that refresh, not from the original issuance date.
+Each successful refresh restarts the 90-day window. The access grant has no fixed expiration date as long as the application refreshes at least once every 90 days.
 
 If no match is found for the patient data, an error will be returned.
 
