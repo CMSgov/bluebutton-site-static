@@ -5,9 +5,9 @@ seo:
 sortOrder: 6
 ---
 
-When a patient disconnects from your application, you must revoke their access token. Revoking a token invalidates the underlying authorization grant and all related access tokens for that patient. The patient must reauthorize your application to restore access.
+When a patient disconnects from an application, the application must revoke their access token. Revoking a token invalidates the underlying authorization grant and all related access tokens for that patient. The patient must reauthorize the application to restore access.
 
-**Before you revoke:** Revoking a token ends all data access for that patient. Your application must handle the resulting 401 Unauthorized response on any subsequent data request for that patient.
+**Before revoking:** Revoking a token ends all data access for that patient. The application must handle the resulting `401 Unauthorized` response on any subsequent data request for that patient.
 
 ## Endpoint
 
@@ -18,14 +18,14 @@ When a patient disconnects from your application, you must revoke their access t
 
 ### Request
 
-Send a POST request to the /revoke_token/ endpoint. Authenticate with HTTP Basic Authentication using your application's client_id and client_secret.
+Send a POST request to the `/revoke_token/` endpoint. Authenticate with HTTP Basic Authentication using the application's `client_id` and `client_secret`.
 
 #### Required parameters
 
 | Parameter | Description |
 | :---- | :---- |
-| `token` | The access token or refresh token you want to revoke. |
-| `token_type_hint` | An indication of what kind of token is being revoked; must be set to `refresh_token` for refresh tokens; can optionally be set to `access_token` for access tokens |
+| `token` | The access token or refresh token to revoke. |
+| `token_type_hint` | The kind of token to revoke; set to `refresh_token` for refresh tokens, and optionally to `access_token` for access tokens |
 
 #### cURL example
 
@@ -49,27 +49,27 @@ HTTP/1.1 200 OK
 
 | Status code | Meaning | What to do |
 | :---- | :---- | :---- |
-| `400 Bad Request` | The request is malformed, or the `token` parameter is missing. | Check that your request includes the `token` parameter and that your credentials are correct. |
-| `401 Unauthorized` | Your `client_id` or `client_secret` is invalid. | Verify your application credentials in the developer portal. |
+| `400 Bad Request` | The request is malformed, or the `token` parameter is missing. | Check that the request includes the `token` parameter and that the credentials are correct. |
+| `401 Unauthorized` | The `client_id` or `client_secret` is invalid. | Verify the application credentials in the developer portal. |
 
 ## What revocation does
 
-Revoking a token expires the patient's entire authorization grant, not just the single token you submitted. After revocation:
+Revoking a token expires the patient's entire authorization grant, not just the single token in the request. After revocation:
 
-* All access tokens issued under that grant become invalid.
-* All refresh tokens issued under that grant become invalid.
-* The patient must go through the full authorization flow again to reconnect your application.
+* All access tokens under that grant become invalid.
+* All refresh tokens under that grant become invalid.
+* The patient must go through the full authorization flow again to reconnect the application.
 
-This is different from an access token expiring naturally. A natural expiration allows your application to use a refresh token to obtain a new access token without patient interaction. Revocation removes that ability entirely.
+This is different from an access token expiring naturally. A natural expiration allows the application to use a refresh token to obtain a new access token without patient interaction. Revocation removes that ability entirely.
 
-## Handling revocation in your application
+## Handling revocation in the application
 
-When a patient disconnects from your application, do the following:
+When a patient disconnects from the application, do the following:
 
 * Call `POST /revoke_token/` with the patient's current access token or refresh token.
-* Delete the stored access token and refresh token from your application's database.
-* Update your application's UI to reflect that the patient has disconnected.
+* Delete the stored access token and refresh token from the application's database.
+* Update the application's UI to reflect that the patient has disconnected.
 
 ## Testing revocation in the sandbox
 
-Use the sandbox to test your revocation flow before deploying to production. The [sandbox test accounts](/bb-ias/how-to-implement-bb-ias/#sandbox-test-accounts) are available for BB IAS flow testing.
+Use the sandbox to test the revocation flow before deploying to production. The [sandbox test accounts](/bb-ias/how-to-implement-bb-ias/#sandbox-test-accounts) are available for BB IAS flow testing.
