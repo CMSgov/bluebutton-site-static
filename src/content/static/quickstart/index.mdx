@@ -1,0 +1,135 @@
+---
+title: 'Quickstart'
+seo:
+  description: "An introduction for developers new to the Blue Button API"
+sortOrder: 1
+---
+## Use the test client
+
+Use the Blue Button API test client to explore data returned from API endpoints without needing to build an app.
+
+Log out of the sandbox if logged in. This ensures the test client functions correctly.
+
+1. Go to the [Blue Button API test client](https://sandbox.bluebutton.cms.gov/testclient/).
+2. Click **Get a Sample Authorization Token** **(v3)**.
+3. Authorize by clicking **Authorize as a Beneficiary** or **Authorize as a Beneficiary (Spanish)**.
+4. Sign in to Medicare.gov using [synthetic user account credentials](https://bluebutton.cms.gov/data/#synthetic-data).
+5. Click **Share**.
+6. Click any of the links in the **API Calls** section of the page to view response bundles with synthetic data.
+
+## Sample applications
+
+Use our sample applications to see how the API's basic features work.
+
+* [Node & React](https://github.com/CMSgov/bluebutton-sample-client-nodejs-react)
+* [Python & React](https://github.com/CMSgov/bluebutton-sample-client-python-react)
+
+## SDKs
+
+Our Node and Python SDKs provide methods to build API calls and manage token refreshes.
+
+* [Node SDK](https://www.npmjs.com/package/cms-bluebutton-sdk)
+* [Python SDK](https://pypi.org/project/cms-bluebutton-sdk/)
+
+## Working with Blue Button
+
+### Create a sandbox account
+
+Use sandbox credentials to develop and test a Blue Button application with the provided [synthetic data](https://bluebutton.cms.gov/data/#synthetic-data).
+
+Visit the [sandbox](https://sandbox.bluebutton.cms.gov/v2/accounts/mfa/login).
+
+### Get Production Access
+Follow the steps on the [Production Access](https://bluebutton.cms.gov/production-access/) page to get access to live data in the production environment.
+
+## Register an application in the developer sandbox
+
+1. Go to the [sandbox dashboard](https://sandbox.bluebutton.cms.gov/home). Create an account if needed.
+2. Click [Add an Application](https://sandbox.bluebutton.cms.gov/v3/o/applications/register/).
+
+## Enter application details
+![register new application](#assets/images/register-new-application.png)
+### 1. Application Name
+The name of the Application connecting to the Blue Button API.
+
+### 2. Callback URLs / Redirect URIs
+This is an API endpoint that receives the callback after an enrollee successfully authorizes the application to access their Medicare data. To enter multiple URIs in the **Callback URLs / Redirect URIs** field, separate each entry with a space or a new line.
+
+Sample format:
+
+```http
+URIscheme://[sub-domain.]domain_name[:port]/path
+```
+
+### 3. **Save Application**
+Registering a sandbox application generates a Client ID and Client Secret.
+
+* **Client ID**: an alphanumeric string that identifies the application. Use this in code that calls the Blue Button API.
+* **Client Secret**: an alphanumeric string used by the application to authenticate with the Blue Button server.
+
+**Note**: Client credentials from the developer sandbox only work in the sandbox environment. To get production credentials, complete the [production access requirements](/production-access/) and get approved.
+
+## Test the API with Postman
+
+After creating a Blue Button sandbox application, start making requests. The instructions in this section walk through Postman and cURL.
+
+### Postman
+
+[Postman](https://www.postman.com/) is a widely used API client. To use Blue Button API sandbox calls in Postman:
+
+1. Configure the sandbox application to work with Postman:
+    - Log in to the [Blue Button sandbox](https://sandbox.bluebutton.cms.gov/)
+    - Click **View/Edit App** for the app you want to use with Postman.
+![view edit app button](#assets/images/view-edit-app.png)
+    - Click **Edit Application**.
+![edit application button](#assets/images/edit-application.png)
+    - Enter the following URLs into the **Callback URLs / Redirect URIs** field; separate each entry with a space or a new line (carriage return), and click **Save Application**
+
+```
+https://oauth.pstmn.io/v1/callback
+https://oauth.pstmn.io/v1/browser-callback
+```
+
+2. Download the [Blue Button API Sandbox Postman collection](/assets/files/postman/CMS-Blue-Button-API-Sandbox.postman_collection.json). Import it into the Postman desktop or web application.
+    - To import the collection, either click the **Import** button in Postman and select the collection file, or drag the file into the Postman window.
+3. Select the top-level folder in the collection, **CMS BlueButton API Sandbox**.
+4. Select the **Variables** tab.
+5. Copy the application's **Client ID** and **Client Secret** from the sandbox account. Paste both into the **Value** field for the Postman variables `clientId` and `clientSecret`.
+6. After copying and pasting the API credentials, log out of the Blue Button sandbox in the browser.
+   **NOTE**: Staying logged in to the sandbox can cause authorization errors in Postman.
+![Postman logout](#assets/images/bb-postman-13.png)
+7. Select the **Authorization** tab.
+8. Verify the following settings:
+    - **Grant type**: Authorization Code (With PKCE)
+    - **Code Challenge Method**: SHA-256
+    - **State**: any random alphanumeric string at least 16 characters long (`example_string_goes_here`)
+9. At the bottom of the **Authorization** tab, click **Get New Access Token**.
+10. A Medicare.gov login window will open. Enter the username and password for a [synthetic sandbox user account](https://bluebutton.cms.gov/data/#synthetic-data). For example, user = “BBUser00000” and password = “PW00000\!”. Then, click **Log in**.
+![synthetic sandbox login](#assets/images/BB-postman-10-2.png)
+11. Click **Share**.
+12. When the **Manage Access Tokens** window appears, click **Use Token**. Optionally, name the token.
+13. Make any Blue Button API calls from the endpoints listed under the **Patient, Explanation of Benefit**, and **Coverage** folders. For example, to retrieve Explanation of Benefits information for the authenticated patient:
+    - Select the **Explanation of Benefits** folder
+    - Select **GET Search Explanation of Benefits**.
+    - Click **Send**.
+    - The API returns a FHIR bundle with Explanation of Benefits information.
+### cURL
+
+[cURL](https://curl.se/), a popular command-line HTTP client, can also call the Blue Button sandbox.
+
+First, get an access token. Blue Button issues a token when an enrollee authorizes the application. In the sandbox, there are two ways to get one:
+
+* **Postman:** follow the [Postman](#postman) steps to retrieve a token with the application's client ID and secret.
+* **Test client:** get a sample token from the Blue Button Test Client. Follow steps 1-6 in [Use the test client](#use-the-test-client). After step 6, a new page opens. Copy the access token from the JSON shown under **Step 1: Sample Authorization**.
+
+  ![Step 1: Sample Authorization](#assets/images/bb-postman-09.png)
+
+With a token, make API calls with cURL. For example, the command below fetches Explanation of Benefits information for the authenticated patient. Replace `YOUR_ACCESS_TOKEN` with the actual token:
+
+```bash title="Terminal"
+curl --location "https://sandbox.bluebutton.cms.gov/v3/fhir/ExplanationOfBenefit/" \
+    --header "Accept: application/json" \
+    --header "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+

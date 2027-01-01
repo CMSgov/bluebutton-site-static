@@ -1,0 +1,103 @@
+---
+title: 'Identifiers'
+seo: 
+  description: "Overview of identifiers"
+sortOrder: 2
+---
+Blue Button responses include two kinds of IDs. They are not interchangeable.
+
+* **Resource ID:** An internal ID that Blue Button assigns to a resource. It appears in the resource's `id` element and in read URLs such as `/Patient/-9985028219431`. It carries no meaning outside Blue Button. Each Resource ID is unique to one resource and is always a single value.
+* **Identifier:** A real-world number used outside FHIR, such as the Medicare Beneficiary ID (MBI) on an enrollee's Medicare card. Identifiers appear in the `identifier` element, which is a list and can hold more than one value.
+
+## How identifiers work
+
+An identifier in FHIR includes a system (which identifier scheme it belongs to) and a value:
+
+```json
+{
+  "identifier": [
+    {
+      "system": "http://hl7.org/fhir/sid/us-mbi",
+      "value": "1S00-E00-AA00"
+    }
+  ]
+}
+```
+
+The `system` URI names the type of identifier, such as the MBI in this example. The `value` is the identifier itself.
+
+Read more about identifiers [from HL7](https://hl7.org/fhir/R4/datatypes.html#Identifier).
+
+## Working with multiple identifiers
+
+In FHIR, the `identifier` attribute is a list element that could supply multiple identifiers. Use [discriminators](https://www.hl7.org/fhir/R4/profiling.html#discriminator) to distinguish between the entries and select the desired identifier.
+
+For example, discriminators can select the current MBI from a `Patient` resource (CMS sometimes issues enrollees new or replacement MBIs in situations such as identity theft). In the `Patient` resource snippet below, the list includes two identifiers. Use the following discriminators to select the current MBI:
+
+* `identifier.system` = `http://hl7.org/fhir/sid/us-mbi` (ensures that the entry is an MBI)  
+* `identifier.type.coding[n].extension.valueCoding.code` = `current`
+
+Patient identifier example:
+
+```json
+{
+  "resourceType": "Patient",
+  "identifier": [
+    {
+      "system": "http://hl7.org/fhir/sid/us-mbi",
+      "type": {
+        "coding": [
+          {
+            "code": "MC",
+            "extension": [
+              {
+                "url": "https://bluebutton.cms.gov/resources/codesystem/identifier-currency",
+                "valueCoding": {
+                  "code": "current"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "value": "<CURRENT_MBI_HERE>"
+    },
+    {
+      "system": "http://hl7.org/fhir/sid/us-mbi",
+      "type": {
+        "coding": [
+          {
+            "code": "MC",
+            "extension": [
+              {
+                "url": "https://bluebutton.cms.gov/resources/codesystem/identifier-currency",
+                "valueCoding": {
+                  "code": "historic"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "value": "<HISTORIC_MBI_HERE>"
+    }
+  ]
+}
+```
+
+Example [FHIRPath expression](https://hl7.org/fhir/R4/fhirpath.html) for extracting the current MBI:
+
+```
+Patient.identifier
+  .where(type.coding.extension('https://bluebutton.cms.gov/resources/codesystem/identifier-currency').valueCoding.code='current')
+  .where(system='http://hl7.org/fhir/sid/us-mbi')
+  .value
+```
+
+## Medicare Beneficiary ID (MBI) 
+
+The MBI is the primary identifier for Medicare enrollees: it's the number on their Medicare card. In Blue Button responses, the MBI appears in the `Patient` resource's `identifier` array with the system `http://hl7.org/fhir/sid/us-mbi`.
+
+A patient may have multiple MBIs (current and historic). Use the `identifier-currency` extension to determine which is current. Refer to [Working with multiple identifiers](#working-with-multiple-identifiers) to select the current MBI.
+
+MBI data comes from [CMS's Integrated Data Repository](https://www.cms.gov/about-cms/information-systems/idr) (IDR).

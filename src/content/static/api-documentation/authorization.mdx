@@ -42,7 +42,7 @@ To allow a user to authorize your application, direct them to the Blue Button AP
 Example call:
 
 ```
-https://sandbox.bluebutton.cms.gov/v2/o/authorize/?client_id=swBu7LWsCnIRfu530qnfPw1y5vMmER3lAM2L6rq2&redirect_uri=http://localhost:8080/testclient/callback&response_type=code&scope=openid%20profile%20patient%2FPatient.rs%20patient%2FCoverage.rs%20patient%2FExplanationOfBenefit.rs&state=8e896a59f0744a8e93bf2f1f13230be5&code_challenge=Ds-QWGn89NeT5jpmHLPA3z3oy59hOkbA03B1QS13_CY&code_challenge_method=S256
+https://sandbox.bluebutton.cms.gov/v3/o/authorize/?client_id=swBu7LWsCnIRfu530qnfPw1y5vMmER3lAM2L6rq2&redirect_uri=http://localhost:8080/testclient/callback&response_type=code&scope=openid%20profile%20patient%2FPatient.rs%20patient%2FCoverage.rs%20patient%2FExplanationOfBenefit.rs&state=8e896a59f0744a8e93bf2f1f13230be5&code_challenge=Ds-QWGn89NeT5jpmHLPA3z3oy59hOkbA03B1QS13_CY&code_challenge_method=S256
 ```
 
 Note: The authorization in the example is started by an HTTP GET operation. For [SMART App Launch](https://build.fhir.org/ig/HL7/smart-app-launch/app-launch.html) compliance, POST style authorization is also supported.
@@ -140,7 +140,7 @@ The Blue Button user authorization screens are available in both English (the de
 - To explicitly specify the language for the Blue Button authorization screens, add the optional `lang` parameter to your `/authorize` request. Valid values are `en` (English) and `es` (Spanish). For example: 
 
 ```
-https://sandbox.bluebutton.cms.gov/v2/o/authorize/?lang=es
+https://sandbox.bluebutton.cms.gov/v3/o/authorize/?lang=es
 ```
   
 - If the `lang` parameter is omitted or is set to a value other than `en` or `es`, the API server will next check the `Accept-Language` HTTP header in the `/authorize` request. 
@@ -152,7 +152,7 @@ https://sandbox.bluebutton.cms.gov/v2/o/authorize/?lang=es
 #### Sandbox
 
 ```
-https://sandbox.bluebutton.cms.gov/v2/o/token/
+https://sandbox.bluebutton.cms.gov/v3/o/token/
 ```
 
 #### Production
@@ -185,7 +185,7 @@ To retrieve an access token, POST to the Blue Button /token endpoint providing t
 #### cURL command
 
 ```bash title=Terminal
-curl -X POST "https://sandbox.bluebutton.cms.gov/v2/o/token/" \
+curl -X POST "https://sandbox.bluebutton.cms.gov/v3/o/token/" \
   -u "<client_id>:<client_secret>" \
   -d "code=TSjqiZCdJwGyytGjz2GzziPfHTJ6z2&grant_type=authorization_code&redirect_uri=http://localhost:8080/testclient/callback&code_verifier=zlGzSLRQz6HrTpd3TvEraYoVPW2cknzu4tUk6wHaPFw"
 ```
@@ -223,7 +223,7 @@ To retrieve a new refresh token, POST to the Blue Button API `/token` endpoint w
 #### cURL command
 
 ```bash title=Terminal
-curl -X POST "https://sandbox.bluebutton.cms.gov/v2/o/token/" \
+curl -X POST "https://sandbox.bluebutton.cms.gov/v3/o/token/" \
   -u "<client_id>:<client_secret>" \
   -d "grant_type=refresh_token&refresh_token=wDimPGoA8vwXP51kie71vpsy9l17HN"
 ```
@@ -332,7 +332,7 @@ POST to the Blue Button API `/expire_authenticated_user` endpoint with the follo
 #### cURL command
 
 ```bash title=Terminal
-curl -X POST "https://sandbox.bluebutton.cms.gov/v2/o/expire_authenticated_user/-20140000000001/" \
+curl -X POST "https://sandbox.bluebutton.cms.gov/v3/o/expire_authenticated_user/-20140000000001/" \
   -u "<client_id>:<client_secret>" \
   -H "Content-Length: 0"
 ```
@@ -427,7 +427,7 @@ There are 2 scenarios that block your application's access to the `/Patient` and
 1. You choose not to collect Medicare enrollee personal information when your application is approved in production.
 2. A Medicare enrollee does not give your application permission to access their personal information. In the Medicare.gov authentication process, Medicare enrollees always have the option to block access to their personal data. 
 
-If you can't access the `/Patient` or `/Userinfo` endpoint, you can get the resource ID for a patient by pulling it during the initial authorization response or from the `ExplanationOfBenefit` or `Coverage` bundles.
+If you can't access the `/Patient` or `/Userinfo` endpoint, you can get the Resource ID for a patient by pulling it during the initial authorization response or from the `ExplanationOfBenefit` or `Coverage` bundles.
 
 Suppose your application requires information limited by a scope and you can't get the information in another endpoint. In that case, you can explain why certain data is needed within your application before the user goes through the Medicare.gov authentication process. For example, if you use demographic information to help users autofill forms, explain in your UI that allowing access to their personal data will make it easier and faster to fill out required forms. However, if a user shares that data with you for one-time data entry, be clear about how long you keep the information and if it is used for any other purposes in your Privacy Policy and/or Terms of Service documents.
 

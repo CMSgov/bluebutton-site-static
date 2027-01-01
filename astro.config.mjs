@@ -75,9 +75,13 @@ export default defineConfig({
   redirects: {
     '/developers': '/api-documentation/',
     '/guide': '/production-access/',
-    '/resources': '/data/resources/',
+    '/resources': '/quickstart/learning-resources/',
     // legacy redirects
     '/v2': '/api-documentation/',
-    '/blog': '/data/resources/',
+    '/blog': '/quickstart/learning-resources/',
+    '/eob': '/api-documentation/handling-pagination/',
+    // retired API documentation pages
+    '/api-documentation/developer-sandbox': '/quickstart/',
+    '/api-documentation/implementation-guides': '/quickstart/learning-resources/',
   },
 })

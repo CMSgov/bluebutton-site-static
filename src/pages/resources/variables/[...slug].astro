@@ -53,7 +53,7 @@ const title = post.collection === 'codebooks' ? `Variable: ${post.data.title}` :
             <h2>Values</h2>
             {post.data.valuegroups && post.data.valuegroups.length > 0 ? (
               <>
-                <p>This variable is coded, and will contain one of the following values.</p>
+                <p>This variable contains one of the following coded values.</p>
                 {post.data.valuegroups.map((valuegroup) =>
                   valuegroup.values && valuegroup.values.length > 0 ? (
                     <>
